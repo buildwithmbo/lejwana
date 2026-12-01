@@ -2,6 +2,15 @@
 
 Newest entry first. Written by /wrap at the end of every session.
 
+## 2026-12-01 (2) - Provenance merged into `wp` and deployed to staging2
+
+**Done:** fast-forwarded `wp` to `9b027d3` (3 commits, clean working tree, no CI) and pushed; `wp-provenance` left on GitHub, identical to `wp`, safe to delete. Merged on the user's explicit go-ahead, overriding the earlier "don't merge until I say so".
+**Deployed to staging2 only** (theme; recipe in the 2026-11-15 entry): backup `~/backups/staging2-theme-before-provenance-2026-12-01.tgz`, tarred with `COPYFILE_DISABLE=1`, scp to `~/tmp`, extracted, `wp cache flush` and `wp sg purge`. No `._*` files left. Production untouched.
+**Checked live (https://staging2.lejwana.com/provenance/):** 200; `/`, `/sourcing/`, `/the-network/`, `/contact/` still 200; `review.py` zero console errors; `keyboard.py` 64 stops clean; vnu zero errors (advisories: `aria-hidden` on the hidden drag hint, empty dialog heading until JS fills it). 41 of 44 browser checks pass; the 3 failures are stale test assertions (old `hidden` attribute, drag position, uppercase text), checked by hand and working.
+**Rollback:** extract the backup over `~/www/staging2.lejwana.com/public_html/wp-content/themes`, then flush both caches.
+**Open [CONFIRM]s (live, unchanged):** Gaborone street address; Explainers button; newsletter note on static `the-southern-cut.html`; explainer fact-checks. Provenance placeholders (1.02 ct, F, VS1, Excellent, GIA 0000000000, LJ-R-0000, LJ-0000, decorative QR) are tagged illustrative.
+**Next:** user reviews the Provenance page on staging2; on their go-ahead deploy the same theme to production (`~/www/lejwana.com`, fresh backup first, flush caches).
+
 ## 2026-12-01 - Provenance page integrated into the design system, WordPress-ready (branch `wp-provenance`)
 
 **Done:** deleted remote `provenance-redesign` (tip `de57a8f`). Rebuilt css §17 (about 2,070 to 1,550 lines) and js §12 (330 to 270): hero now `.hero--split`/`.hero__figure` with h1 + `.hero__subheading`; stage panels `.spec-row__panel`; taglines `.section__subtitle`; stage tabs `.country-tabs__tab` in `.stage-tabs__list` (not `__list`, so main.js §08 ignores it); every toggle and the grading tabs `.pill`, JS reuses `wirePillGroup`; Our approach row `.spec-row`; arrows/close `.button--ghost`.
