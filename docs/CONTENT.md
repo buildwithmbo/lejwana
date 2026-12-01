@@ -974,3 +974,38 @@ Dropped: the empty-state line "Get the Weekly Cut and you'll hear as soon as one
 "Who can attend" was dropped by the user (2026-11-15): no field, no column. Open [CONFIRM]s: that Lucara Q3 results is tagged Botswana; the "Most read" picks (the three newest ticked articles show, the static pages use the designer's three). The Southern Cut Brief band keeps its existing copy (user, 2026-11-15). Dec 2026 and Jan 2027 rows in the designer's calendar were placeholders and were not built.
 Data: De Beers Sight 9 and 10 are now type Sight. Sight 10 keeps Botswana, Namibia and South Africa as its countries; the brief says Botswana and Namibia only.
 
+
+### Provenance page - interactive journey, approved by the user 2026-12-01
+
+Replaces the earlier three-row Provenance page ("Records around the goods"), whose copy was never recorded in this file. This is the copy now on `provenance.html` and `page-provenance.php`, placed verbatim. Lines marked (JS) are set by `js/main.js`, not the markup.
+
+**Meta title:** Provenance | Natural Polished Diamonds from Southern Africa | Lejwana
+**Meta description:** Follow a diamond's journey from rough to polished: origin, registration, planning, cutting, grading and a digital Diamond Passport, built from the records available for each stone.
+
+**Hero:** Services · Provenance / **Every diamond has a journey.** / Know what lies behind the stone.
+
+**Overview:** The journey / **From rough to polished** / Explore how a diamond moves through the supply chain, what happens at each stage and the records that help establish its provenance.
+Stages: 01 Origin and sourcing · 02 Rough diamond registration · 03 Planning and assessment · 04 Cutting and polishing · 05 Grading and identification · 06 Your Diamond Passport.
+Stage bar: 01 Origin · 02 Registration · 03 Planning · 04 Cutting · 05 Grading · 06 Passport.
+
+Each stage has two tabs, "The stage" and "Records" (with a count). The Records panel opens "Records may include:".
+
+| Stage | Tagline | The stage | Records may include |
+|---|---|---|---|
+| 01 Origin and sourcing | Understanding where the journey begins. | Rough diamonds are sourced from established producers and suppliers across Botswana, Angola, South Africa, Namibia and Lesotho. / Where origin documents exist, we collect them to mark where the journey starts. | Producer and supplier information · Country of origin documentation · Kimberley Process certificates · Rough parcel records |
+| 02 Rough diamond registration | Recording the stone before transformation. | The rough stone or parcel is recorded before cutting begins. / Photographs and source documents are linked to its record, giving a fixed reference point. | Rough diamond photographs · Parcel identification · Source documentation · Relevant transaction and movement records |
+| 03 Planning and assessment | Understanding the potential within the rough. | The rough is examined for shape, size, clarity and potential yield. / This decides how it will be cut. Where available, the plan is added to its record. | Rough diamond images · Assessment details · Cutting plans · Estimated polished yield |
+| 04 Cutting and polishing | From rough stone to finished diamond. | Skilled manufacturers cut and polish the rough, bringing out its brilliance and shape. / Where documented, photographs, video and production records show the change. | Cutting and polishing information · Before and after photographs · Production records · Manufacturing details |
+| 05 Grading and identification | Establishing the identity of the polished diamond. | The polished diamond can be graded by a recognised laboratory. Where available, a GIA report gives an independent record of its carat, colour, clarity and cut. / A laser inscription, where present, links the stone to its report. | GIA grading report · Carat weight, colour and clarity details · Laser inscription information · Final polished diamond photographs |
+| 06 Your Diamond Passport | The journey, brought together in one place. | Scan its QR code to explore the stone's documented journey, from rough form to grading. Made for buyers, jewellers and their customers. / **One diamond. One record. A clearer understanding of its journey.** / Button: Discuss Diamond Provenance (to Contact) | none |
+
+**Stage visuals.** 01: country buttons Botswana, Angola, South Africa, Namibia, Lesotho (Lesotho stays in stage 01, confirmed by the client). 03: "Plan" with Rough, Round, Oval, Emerald; legend "Planned outline", "Material removed"; captions (JS): The rough stone, before a plan is drawn. / A round brilliant, planned within the rough. / An oval, planned within the rough. / An emerald cut, planned within the rough. 04: labels Rough, Polished; hint "Drag to compare". 05: tabs "Grading report", "Laser inscription"; loupe caption "Under magnification, an inscription on the girdle links the stone to its report."; link "View report". 06: "Scan to open"; phone tabs Journey, Grading, Records; phone steps Origin and sourcing, Rough registration, Planning and assessment, Cutting and polishing, Grading and identification; phone records Kimberley Process certificate, Rough photographs, Cutting plan, Before and after, Grading report.
+
+**Records strip:** Supporting records / **Preview the records behind a passport**. Cards: Kimberley Process certificate · Country of origin documentation · Rough diamond photographs · Transaction and movement records · Cutting plan · Before and after photographs · Production records · GIA grading report · Laser inscription · Final polished photographs. Each is tagged "Stage 0n" with "Preview". Preview dialog note: Illustrative preview. The records available vary from stone to stone. Buttons: Previous, Next.
+
+**Our approach:** Our approach / **Provenance backed by available evidence** / What we can show depends on what was recorded along the way. Some stones are documented from the rough stage, others for only part of the journey. / We assess each stone individually and share what is available, without assuming every diamond is equally traceable.
+Toggle: Detailed records, Partial records. Rows: Origin and sourcing, Rough registration, Planning and assessment, Cutting and polishing, Grading and identification, each "Recorded" or (JS, partial) "Not captured". Summary: **5 of 5** (JS: "2 of 5" for partial) stages documented. The passport shows what is known, and nothing more.
+
+**CTA:** Have a diamond you would like to trace? / Speak to our team about provenance documentation, sourcing and the Diamond Passport. / Contact Lejwana
+
+**Placeholders (tagged "Illustrative" on the cards, noted as illustrative in the preview dialog):** record card (Ref. LJ–R–0000; Rough, single stone; Southern Africa; Identified; Registered), grading report and phone (Round brilliant, 1.02 ct, F, VS1, Excellent, GIA 0000000000, Passport LJ–0000), report and inscription thumbnails (1.02 ct, F, VS1, EX; GIA 0000000000). The QR code is decorative.

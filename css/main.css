@@ -112,6 +112,9 @@
   --width-date-block: 4.625rem;   /* the event row's month/day box */
   --width-intel-card: 18.75rem;   /* narrowest an intelligence card gets before the grid drops a column */
 
+  /* The card lift the nav dropdown and the Advisory cards already use. */
+  --shadow-card: 0 10px 30px rgba(30, 58, 95, 0.08);
+
   /* Distance from the viewport edge to the container's text edge. Lets a
      full-bleed band keep its copy aligned with the rest of the page. Resolves
      against the element it is used on, so use it on full-width sections only. */
@@ -3791,11 +3794,13 @@ a.pill {
 /* ==========================================================================
    17. Provenance journey (provenance.html only)
    Six stages on one spine, each with an interactive visual. Every control
-   here is progressive: without JS the toggles and tab rows stay [hidden],
-   panels stack, and the page reads top to bottom as plain content.
+   is progressive: without JS the toggles and tab rows stay [hidden], panels
+   stack, and the page reads top to bottom as plain content.
    ========================================================================== */
 
-/* The gem drawings live in one off-screen sprite and are reused by <use>. */
+/* The gem drawings live in one sprite, sized to nothing rather than [hidden]:
+   gradients and filters inside a display:none SVG don't paint where <use>
+   references them. */
 .gem-sprite {
   position: absolute;
   width: 0;
@@ -3803,64 +3808,81 @@ a.pill {
   overflow: hidden;
 }
 
-/* The UA's [hidden] rule only covers HTML elements, not SVG children. */
-svg [hidden] {
+/* An author display value beats the UA's [hidden]; restated for each control
+   JS switches on. */
+.stage-tabs__list[hidden],
+.phone__tablist[hidden],
+.records-strip__controls[hidden] {
   display: none;
 }
 
-/* Small "this is an example" marker on every illustrative record. */
+/* Marks every example value as illustrative. */
 .sample-tag {
   display: inline-block;
-  font-size: 0.6875rem;
+  padding: 0.1rem var(--space-1);
+  font-size: var(--size-small);
+  white-space: nowrap;
+  color: var(--colour-muted);
+  border: 1px dashed currentColor;
+  border-radius: 0.3125rem;
+}
+
+/* Small tracked labels: the .eyebrow recipe, for labels that sit inside a
+   component where .eyebrow's block layout and margin would get in the way. */
+.journey-map__number,
+.journey-nav__num,
+.stage-tabs__heading,
+.record-card__kicker,
+.record-card__linked-label,
+.records-card__stage,
+.qr-card__label,
+.evidence__state {
+  font-size: var(--size-eyebrow);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--colour-gold-ink);
+}
+
+/* The same label in muted ink, for field names. */
+.record-card__fields dt,
+.phone__grades dt {
+  font-size: var(--size-eyebrow);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--colour-muted);
-  border: 1px dashed #B9C3CF;
-  border-radius: 999px;
-  padding: 0.1rem 0.55rem;
-  white-space: nowrap;
-  vertical-align: middle;
 }
 
-/* --- Hero ---------------------------------------------------------------- */
-
-.prov-hero__grid {
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
-}
-
-.prov-hero__accent {
-  display: block;
-  margin-top: 0.4em;
-  font-size: 0.62em;
-  font-style: italic;
-  color: var(--colour-botswana-ink);
-}
-
-.prov-hero__figure {
-  position: relative;
+/* White cards on the sky stage panels share one shape. */
+.origin-map__figure,
+.plan-view__figure,
+.loupe {
   margin: 0;
+  padding: var(--space-3);
+  background: var(--colour-alpine);
+  border-radius: 0.3125rem;
 }
 
-/* Multiply lets the drawing's paper ground drop into the hero's own. */
-.prov-hero__image {
-  display: block;
-  width: 100%;
-  height: auto;
-  mix-blend-mode: multiply;
+.plan-view__caption,
+.compare__hint,
+.loupe__caption {
+  margin-top: var(--space-2);
+  font-size: var(--size-small);
+  text-align: center;
+  color: var(--colour-muted);
 }
 
-/* --- Journey overview: six stages on one line ------------------------------ */
+/* --- Journey overview: six stages on one line ------------------------------- */
 
 .journey-intro__head {
-  max-width: 44rem;
+  max-width: var(--width-reading);
   margin-inline: auto;
   text-align: center;
 }
 
 .journey-map {
-  --journey-dot: 5.5rem;
+  --journey-dot: clamp(4.5rem, 7vw, 5.5rem);
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: var(--space-2);
@@ -3870,7 +3892,7 @@ svg [hidden] {
   list-style: none;
 }
 
-/* The connecting line runs from the first image's centre to the last. */
+/* The line joins the first image's centre to the last. */
 .journey-map::before {
   content: "";
   position: absolute;
@@ -3879,16 +3901,6 @@ svg [hidden] {
   right: calc(100% / 12);
   height: 1px;
   background: var(--colour-gold-light);
-  transform-origin: left center;
-}
-
-.js .journey-map.reveal::before {
-  transform: scaleX(0);
-}
-
-.js .journey-map.reveal.is-visible::before {
-  transform: scaleX(1);
-  transition: transform 900ms ease-out 150ms;
 }
 
 .journey-map__link {
@@ -3896,10 +3908,9 @@ svg [hidden] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-1);
   text-align: center;
   text-decoration: none;
-  color: var(--colour-sapphire);
 }
 
 .journey-map__image {
@@ -3910,7 +3921,6 @@ svg [hidden] {
   border-radius: 50%;
   background: var(--colour-alpine);
   object-fit: cover;
-  transition: transform 250ms ease-out, border-color 250ms ease-out;
 }
 
 .journey-map__image--qr {
@@ -3919,88 +3929,67 @@ svg [hidden] {
   color: var(--colour-alpine);
   background: var(--colour-sapphire);
   border-color: var(--colour-sapphire);
-  /* The white ring the photographs get from padding + white ground. */
+  /* The white ring the photographs get from padding on a white ground. */
   box-shadow: inset 0 0 0 4px var(--colour-alpine);
 }
 
-.journey-map__link:hover .journey-map__image,
-.journey-map__link:focus-visible .journey-map__image {
-  transform: translateY(-4px);
+.journey-map__link:hover .journey-map__image {
   border-color: var(--colour-botswana-ink);
-}
-
-.journey-map__number {
-  margin-top: 0.35rem;
-  font-size: var(--size-eyebrow);
-  font-weight: 500;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--colour-gold-ink);
 }
 
 .journey-map__name {
   max-width: 10rem;
   font-family: var(--font-heading);
-  font-size: 1.0625rem;
-  line-height: 1.3;
+  font-size: clamp(0.9375rem, 1.5vw, var(--size-body));
+  line-height: var(--leading-heading);
 }
 
 .journey-map__link:hover .journey-map__name {
   color: var(--colour-botswana-ink);
 }
 
-/* --- Sticky stage navigation ---------------------------------------------- */
+/* --- Sticky stage bar ------------------------------------------------------- */
 
-.journey {
-  position: relative;
-}
-
-/* Under the mobile menu (z 30) so an open menu still covers it. */
+/* Under the mobile menu (z-index 30), so an open menu still covers it. */
 .journey-nav {
   position: sticky;
   top: 0;
   z-index: 25;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--colour-alpine);
   border-block: 1px solid var(--colour-sky);
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  .journey-nav {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(10px);
-  }
-}
-
-.journey-nav__inner {
-  display: flex;
-  justify-content: center;
-}
-
+/* Auto margins on the first and last item centre the row when it fits and
+   start it at the left, scrollable, when it doesn't. */
 .journey-nav__list {
   display: flex;
   gap: var(--space-1);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-2);
   list-style: none;
   overflow-x: auto;
+  scroll-behavior: smooth;
   scrollbar-width: none;
 }
 
-.journey-nav__list::-webkit-scrollbar {
-  display: none;
+.journey-nav__list li:first-child {
+  margin-left: auto;
+}
+
+.journey-nav__list li:last-child {
+  margin-right: auto;
 }
 
 .journey-nav__link {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.85rem 0.9rem;
+  gap: var(--space-1);
+  padding: var(--space-2);
   font-size: var(--size-small);
-  font-weight: 400;
   white-space: nowrap;
   color: var(--colour-muted);
   text-decoration: none;
   border-bottom: 2px solid transparent;
-  transition: color 200ms ease-out, border-color 200ms ease-out;
 }
 
 .journey-nav__link:hover {
@@ -4012,24 +4001,13 @@ svg [hidden] {
   border-bottom-color: var(--colour-botswana-ink);
 }
 
-.journey-nav__num {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--colour-gold-ink);
-}
-
-.journey-nav__progress {
+/* Reading progress along the bar's lower edge, set by JS as --progress. */
+.journey-nav__bar {
   position: absolute;
   left: 0;
   right: 0;
   bottom: -1px;
   height: 2px;
-}
-
-.journey-nav__bar {
-  display: block;
-  height: 100%;
   background: var(--colour-gold);
   transform-origin: left center;
   transform: scaleX(var(--progress, 0));
@@ -4041,12 +4019,13 @@ svg [hidden] {
   --stage-pad: var(--space-5);
   --node-top: calc(var(--stage-pad) + 3.1rem);
   padding-block: var(--stage-pad);
-  scroll-margin-top: 3.25rem;
+  /* Clears the sticky stage bar when a link jumps here. */
+  scroll-margin-top: 4rem;
 }
 
 .stage__grid {
   display: grid;
-  grid-template-columns: 1fr 4.5rem 1fr;
+  grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   grid-template-areas:
     "head spine visual"
@@ -4069,19 +4048,10 @@ svg [hidden] {
   grid-area: body;
 }
 
+/* The panel look comes from .spec-row__panel in the markup. */
 .stage__visual {
   grid-area: visual;
   align-self: center;
-  padding: var(--space-4);
-  background: var(--colour-sky);
-  border: 1px solid var(--colour-alpine);
-  border-radius: 0.3125rem;
-}
-
-.stage__visual--bare {
-  padding: 0;
-  background: none;
-  border: 0;
 }
 
 /* The spine runs the stage's full height, past its padding, so the six
@@ -4104,7 +4074,7 @@ svg [hidden] {
   background: var(--colour-gold-light);
 }
 
-/* Fills with the stage as it scrolls past (set by JS as --fill). */
+/* Fills as the stage scrolls past; --fill is set by JS. */
 .stage__spine-fill {
   width: 2px;
   margin-left: -0.5px;
@@ -4122,6 +4092,8 @@ svg [hidden] {
   --spine-bottom: calc(100% - var(--node-top));
 }
 
+/* The gem again: a rotated square on the spine, filled once its stage is
+   reached. */
 .stage__node {
   position: absolute;
   left: 50%;
@@ -4132,7 +4104,6 @@ svg [hidden] {
   background: var(--colour-alpine);
   border: 1px solid var(--colour-gold);
   transform: translate(-50%, -50%) rotate(45deg);
-  transition: background 250ms ease-out, border-color 250ms ease-out;
 }
 
 .stage.is-active .stage__node,
@@ -4141,41 +4112,19 @@ svg [hidden] {
   border-color: var(--colour-sapphire);
 }
 
-/* Big outlined numeral — the stage's mark, seen before it's read. */
 .stage__number {
   display: block;
+  margin-bottom: var(--space-2);
   font-family: var(--font-heading);
   font-size: clamp(3.5rem, 7vw, 5.25rem);
   line-height: 1;
   color: transparent;
-  -webkit-text-stroke: 1px var(--colour-gold);
-  margin-bottom: var(--space-2);
-}
-
-@supports not (-webkit-text-stroke: 1px black) {
-  .stage__number {
-    color: var(--colour-gold-light);
-  }
+  -webkit-text-stroke: 1px var(--colour-gold-ink);
 }
 
 .stage__title {
-  font-size: var(--size-h2);
   margin-bottom: var(--space-1);
-}
-
-.stage__tagline {
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-size: 1.25rem;
-  color: var(--colour-botswana-ink);
-}
-
-.stage__prose {
-  margin-top: var(--space-3);
-}
-
-.stage__prose p + p {
-  margin-top: var(--space-2);
+  font-size: var(--size-h2);
 }
 
 .stage__closing {
@@ -4188,78 +4137,38 @@ svg [hidden] {
   border-left: 2px solid var(--colour-gold);
 }
 
-/* --- Stage tabs: "The stage" / "Records" ---------------------------------- */
+/* --- Stage tabs: "The stage" / "Records" ------------------------------------ */
 
-.stage-tabs {
-  margin-top: var(--space-3);
-}
-
+/* The country tabs' row (see 08), under its own class so main.js section 08
+   doesn't take it over; the tabs themselves are .country-tabs__tab. */
 .stage-tabs__list {
   display: flex;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
   margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--colour-sky);
 }
 
-.stage-tabs__list[hidden] {
-  display: none;
-}
-
-.stage-tabs__tab {
-  font: inherit;
-  font-size: var(--size-small);
-  font-weight: 500;
-  color: var(--colour-muted);
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 0.6rem 0;
-  cursor: pointer;
-}
-
-.stage-tabs__tab:hover {
-  color: var(--colour-botswana-ink);
-}
-
-.stage-tabs__tab[aria-selected="true"] {
-  color: var(--colour-sapphire);
-  border-bottom-color: var(--colour-botswana-ink);
-}
-
 .stage-tabs__count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.3rem;
-  height: 1.3rem;
   margin-left: 0.3rem;
-  font-size: 0.6875rem;
+  padding: 0 0.45rem;
+  font-size: var(--size-eyebrow);
   color: var(--colour-sapphire);
   background: var(--colour-sky);
-  border-radius: 999px;
+  border-radius: 0.3125rem;
 }
 
-.stage-tabs__panel + .stage-tabs__panel {
+/* Every tabbed block stacks its panels when JS is off. */
+[role="tabpanel"] + [role="tabpanel"] {
   margin-top: var(--space-3);
 }
 
-.stage-tabs__panel p + p {
-  margin-top: var(--space-2);
-}
-
 .stage-tabs__heading {
-  font-family: var(--font-body);
-  font-size: var(--size-eyebrow);
-  font-weight: 500;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--colour-gold-ink);
   margin-bottom: var(--space-2);
 }
 
-/* Once the tab row is live, the "Records" tab names the panel, so its own
-   heading steps back to screen readers only. */
-.stage-tabs.is-ready .stage-tabs__heading {
+/* Once the tabs are live, the "Records" tab names the panel, so the heading
+   steps back to screen readers only. */
+.js .stage-tabs__heading {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -4268,15 +4177,10 @@ svg [hidden] {
   white-space: nowrap;
 }
 
-.js [data-tabs].is-ready [role="tabpanel"]:not([hidden]) {
-  animation: prov-fade-up 260ms ease-out;
-}
-
-/* Records as small document chips — two up. */
 .record-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -4285,20 +4189,18 @@ svg [hidden] {
 .record-list__item {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.75rem 0.9rem;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   font-size: var(--size-small);
-  font-weight: 400;
-  line-height: 1.35;
   color: var(--colour-sapphire);
   background: var(--colour-alpine);
   border: 1px solid var(--colour-sky);
   border-radius: 0.3125rem;
 }
 
+/* A small page with two ruled lines: the document mark. */
 .record-list__item::before,
-.record-card__doc-icon,
-.phone__docs button::before {
+.doc-link::before {
   content: "";
   flex: none;
   width: 0.75rem;
@@ -4310,58 +4212,76 @@ svg [hidden] {
     linear-gradient(var(--colour-gold-light), var(--colour-gold-light)) no-repeat center 65% / 55% 1px;
 }
 
-.js [data-tabs].is-ready .record-list__item {
-  animation: prov-fade-up 320ms ease-out both;
+/* A framed photograph rather than a page. */
+.doc-link--photo::before {
+  width: 0.95rem;
+  height: 0.8rem;
+  background: radial-gradient(circle at 50% 55%, var(--colour-gold-light) 0 22%, transparent 24%);
 }
 
-.js [data-tabs].is-ready .record-list__item:nth-child(2) { animation-delay: 60ms; }
-.js [data-tabs].is-ready .record-list__item:nth-child(3) { animation-delay: 120ms; }
-.js [data-tabs].is-ready .record-list__item:nth-child(4) { animation-delay: 180ms; }
+/* A row that opens a record preview. */
+.doc-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1) 0;
+  font: inherit;
+  font-size: var(--size-small);
+  text-align: left;
+  color: var(--colour-sapphire);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--colour-sky);
+  cursor: pointer;
+}
 
-/* --- 01 Origin: country toggle over the watercolour maps ------------------- */
+.doc-link::after {
+  content: "\2192" / "";
+  margin-left: auto;
+  color: var(--colour-botswana-ink);
+}
 
-.origin-map__switch {
+.doc-link:hover {
+  color: var(--colour-botswana-ink);
+}
+
+/* --- 01 Origin: country toggle over the watercolour maps -------------------- */
+
+/* The grading switch is a tab row dressed as pills: aria-selected stands in
+   for aria-pressed. */
+.pill[aria-selected="true"],
+.pill[aria-selected="true"]:hover {
+  background: var(--colour-sapphire);
+  color: var(--colour-alpine);
+}
+
+.origin-map__switch,
+.plan-view__switch,
+.grading__switch,
+.evidence__switch {
   margin-bottom: var(--space-3);
 }
 
-/* Five countries: a touch tighter than the default pill so they share a row. */
-.origin-map__switch {
-  gap: 0.375rem;
-}
-
-.origin-map__switch .pill {
-  padding-inline: 0.5rem;
-  font-size: 0.8125rem;
-}
-
 .origin-map__figure {
-  position: relative;
   display: grid;
-  margin: 0;
-  padding: var(--space-3);
   aspect-ratio: 1 / 1;
-  background: var(--colour-alpine);
-  border-radius: 0.3125rem;
 }
 
+/* Multiply drops each map's paper ground into the white card. */
 .origin-map__image {
-  grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
 }
 
-/* Base img { display: block } outranks the UA's [hidden] rule. */
+/* The base img { display: block } outranks the UA's [hidden] rule. */
 .origin-map__image[hidden] {
   display: none;
 }
 
-.js .origin-map__image:not([hidden]) {
-  animation: prov-fade 350ms ease-out;
-}
-
-/* --- 02 Registration: an example record card ------------------------------- */
+/* --- 02 Registration and 05 Grading: example record cards ------------------- */
 
 .record-card {
   max-width: 26rem;
@@ -4369,26 +4289,16 @@ svg [hidden] {
   padding: var(--space-3);
   background: var(--colour-alpine);
   border: 1px solid var(--colour-sky);
-  border-radius: 0.5rem;
-  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.1);
+  border-radius: 0.3125rem;
+  box-shadow: var(--shadow-card);
 }
 
-.record-card__head,
-.report-card__head {
+.record-card__head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-2);
-}
-
-.record-card__kicker,
-.report-card__kicker,
-.record-card__linked-label {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--colour-gold-ink);
+  gap: var(--space-1) var(--space-2);
 }
 
 .record-card__stone {
@@ -4403,7 +4313,7 @@ svg [hidden] {
   flex: none;
   width: 5.25rem;
   height: 5.25rem;
-  padding: 0.35rem;
+  padding: var(--space-1);
   background: var(--colour-sky);
   border-radius: 0.3125rem;
 }
@@ -4417,19 +4327,17 @@ svg [hidden] {
 }
 
 .record-card__status {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.15rem;
+  gap: var(--space-1);
   font-size: var(--size-small);
-  font-weight: 400;
-  color: var(--colour-olive-ink);
+  color: var(--colour-sapphire);
 }
 
 .record-card__status-gem {
   width: 0.4375rem;
   height: 0.4375rem;
-  background: var(--colour-olive);
+  background: var(--colour-botswana);
   transform: rotate(45deg);
 }
 
@@ -4442,19 +4350,9 @@ svg [hidden] {
   border-bottom: 1px solid var(--colour-sky);
 }
 
-.record-card__fields dt,
-.phone__grades dt {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--colour-muted);
-}
-
 .record-card__fields dd {
   margin: 0;
   font-size: var(--size-small);
-  font-weight: 400;
   line-height: 1.35;
   color: var(--colour-sapphire);
 }
@@ -4463,65 +4361,66 @@ svg [hidden] {
   padding-top: var(--space-2);
 }
 
-.record-card__doc {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
+/* The grading report is the same card, as one button that opens the preview. */
+.report-card {
+  display: block;
   width: 100%;
-  padding: 0.6rem 0;
   font: inherit;
-  font-size: var(--size-small);
-  font-weight: 400;
   text-align: left;
-  color: var(--colour-sapphire);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--colour-sky);
   cursor: pointer;
 }
 
-.record-card__doc:last-child {
-  border-bottom: 0;
+.report-card:hover {
+  border-color: var(--colour-botswana-ink);
 }
 
-.record-card__doc::after,
-.phone__docs button::after {
-  content: "\2192" / "";
-  margin-left: auto;
-  color: var(--colour-botswana-ink);
-  transition: transform 200ms ease-out;
+.report-card__body {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-2);
 }
 
-.record-card__doc:hover,
-.phone__docs button:hover {
-  color: var(--colour-botswana-ink);
+.report-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--size-small);
+  border-bottom: 1px solid var(--colour-sky);
 }
 
-.record-card__doc:hover::after,
-.phone__docs button:hover::after {
-  transform: translateX(3px);
+.report-card__row span:first-child {
+  color: var(--colour-muted);
 }
 
-/* Photo variant: a frame with a dot rather than a page with lines. */
-.record-card__doc-icon--photo {
-  width: 0.95rem;
-  height: 0.8rem;
-  border-radius: 2px;
-  background: radial-gradient(circle at 50% 55%, var(--colour-gold-light) 0 22%, transparent 24%);
+.report-card__row span:last-child {
+  text-align: right;
+  color: var(--colour-sapphire);
+}
+
+.report-card__open {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--size-small);
+}
+
+.loupe__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.loupe__text {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  fill: var(--colour-sapphire);
 }
 
 /* --- 03 Planning: choose a planned shape over the rough --------------------- */
-
-.plan-view__switch {
-  margin-bottom: var(--space-3);
-}
-
-.plan-view__figure {
-  margin: 0;
-  padding: var(--space-3);
-  background: var(--colour-alpine);
-  border-radius: 0.3125rem;
-}
 
 .plan-view__svg {
   display: block;
@@ -4530,23 +4429,10 @@ svg [hidden] {
   margin-inline: auto;
 }
 
-.plan-view__rough-dim {
-  transition: opacity 400ms ease-out;
-}
-
+/* The rough shows at full strength inside the plan; this dimmed copy is the
+   material that will be removed. */
 [data-plan-state="active"] .plan-view__rough-dim {
   opacity: 0.28;
-}
-
-.js .plan-view__outline g:not([hidden]) {
-  animation: prov-fade 400ms ease-out;
-}
-
-.plan-view__caption {
-  margin-top: var(--space-2);
-  font-size: var(--size-small);
-  text-align: center;
-  color: var(--colour-muted);
 }
 
 .plan-view__legend {
@@ -4557,18 +4443,14 @@ svg [hidden] {
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
+  font-size: var(--size-small);
   color: var(--colour-sapphire);
 }
 
 .plan-view__legend li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-}
-
-.plan-view__key {
-  display: inline-block;
+  gap: var(--space-1);
 }
 
 .plan-view__key--outline {
@@ -4579,11 +4461,11 @@ svg [hidden] {
 .plan-view__key--removed {
   width: 0.8rem;
   height: 0.8rem;
-  background: rgba(185, 201, 217, 0.45);
-  border: 1px solid rgba(30, 58, 95, 0.25);
+  background: var(--colour-ice-light);
+  border: 1px solid var(--colour-ice);
 }
 
-/* --- 04 Cutting: before / after slider ------------------------------------- */
+/* --- 04 Cutting: before / after slider -------------------------------------- */
 
 .compare__frame {
   position: relative;
@@ -4591,14 +4473,16 @@ svg [hidden] {
   overflow: hidden;
   border-radius: 0.3125rem;
   cursor: ew-resize;
+  /* The pointer drags the frame, so a vertical swipe still scrolls a phone. */
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
+/* The range input is visually hidden but keeps keyboard focus; ring the frame. */
 .compare__frame:has(.compare__range:focus-visible) {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .compare__layer {
@@ -4613,8 +4497,8 @@ svg [hidden] {
   background: var(--colour-alpine);
 }
 
-/* The rough side sits on a cooler ground so the split reads even where the
-   two drawings overlap. */
+/* The rough side sits on a cooler ground so the split reads where the two
+   drawings overlap. */
 .compare__layer--before {
   background: var(--ground-icey);
   clip-path: inset(0 calc(100% - var(--compare, 50%)) 0 0);
@@ -4628,15 +4512,15 @@ svg [hidden] {
 .compare__label {
   position: absolute;
   top: var(--space-2);
-  padding: 0.2rem 0.7rem;
-  font-size: 0.75rem;
+  padding: 0.2rem var(--space-1);
+  font-size: var(--size-eyebrow);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--colour-sapphire);
   background: var(--colour-alpine);
   border: 1px solid var(--colour-gold-light);
-  border-radius: 999px;
+  border-radius: 0.3125rem;
 }
 
 .compare__label--before {
@@ -4668,7 +4552,6 @@ svg [hidden] {
   border: 1px solid var(--colour-sapphire);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 6px 18px rgba(30, 58, 95, 0.18);
 }
 
 /* Two chevrons, drawn. */
@@ -4693,185 +4576,25 @@ svg [hidden] {
   transform: translateY(-50%) rotate(-135deg);
 }
 
-/* The range stays in the tab order for keyboard use; the pointer drags the
-   frame itself, so a vertical swipe on a phone still scrolls the page. */
-.compare__range {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  opacity: 0;
-}
-
-.compare__hint {
-  margin-top: var(--space-2);
-  font-size: 0.8125rem;
-  text-align: center;
-  color: var(--colour-muted);
-}
-
-/* --- 05 Grading: report / inscription switch ------------------------------- */
-
-.grading__switch {
-  display: flex;
-  width: fit-content;
-  margin: 0 auto var(--space-3);
-  padding: 4px;
-  background: var(--colour-alpine);
-  border: 1px solid var(--colour-alpine);
-  border-radius: 999px;
-}
-
-.grading__switch[hidden] {
-  display: none;
-}
-
-.grading__tab {
-  padding: 0.5rem 1.1rem;
-  white-space: nowrap;
-  font: inherit;
-  font-size: var(--size-small);
-  color: var(--colour-sapphire);
-  background: none;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 200ms ease-out, color 200ms ease-out;
-}
-
-.grading__tab[aria-selected="true"] {
-  color: var(--colour-alpine);
-  background: var(--colour-sapphire);
-}
-
-.grading__panel + .grading__panel {
-  margin-top: var(--space-3);
-}
-
-.report-card {
-  display: block;
-  width: 100%;
-  padding: var(--space-3);
-  font: inherit;
-  text-align: left;
-  background: var(--colour-alpine);
-  border: 1px solid var(--colour-sky);
-  border-radius: 0.5rem;
-  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.1);
-  cursor: pointer;
-  transition: transform 250ms ease-out, box-shadow 250ms ease-out;
-}
-
-.report-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 24px 48px rgba(30, 58, 95, 0.14);
-}
-
-.report-card__body {
-  display: grid;
-  grid-template-columns: 1fr 6.5rem;
-  gap: var(--space-3);
-  align-items: center;
-  margin-top: var(--space-2);
-}
-
-.report-card__row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-block: 0.45rem;
-  font-size: var(--size-small);
-  border-bottom: 1px dotted #C9D6E3;
-}
-
-.report-card__row span:first-child {
-  color: var(--colour-muted);
-}
-
-.report-card__row span:last-child {
-  font-weight: 400;
-  color: var(--colour-sapphire);
-  text-align: right;
-}
-
-.report-card__gem {
-  width: 100%;
-  height: auto;
-}
-
-.report-card__open {
-  display: inline-block;
-  margin-top: var(--space-2);
-  font-size: var(--size-small);
-  font-weight: 400;
-  color: var(--colour-sapphire);
-  border-bottom: 1px solid var(--colour-botswana-ink);
-}
-
-.loupe {
-  margin: 0;
-  padding: var(--space-3);
-  background: var(--colour-alpine);
-  border-radius: 0.3125rem;
-}
-
-.loupe__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.loupe__text {
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 2px;
-  fill: var(--colour-sapphire);
-}
-
-.loupe__caption {
-  margin-top: var(--space-2);
-  font-size: var(--size-small);
-  color: var(--colour-muted);
-}
-
-/* --- 06 Passport: phone and QR card ---------------------------------------- */
+/* --- 06 Passport: phone and QR card ----------------------------------------- */
 
 .passport {
-  position: relative;
-  isolation: isolate;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  padding-block: var(--space-3);
-}
-
-/* A sky disc behind the phone — the stage's panel, made round. */
-.passport::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 12%;
-  left: 50%;
-  width: min(30rem, 100%);
-  aspect-ratio: 1 / 1;
-  background: var(--colour-sky);
-  border-radius: 50%;
-  transform: translateX(-50%);
 }
 
 .qr-card {
   position: relative;
   z-index: 1;
   flex: none;
-  margin: 0 -0.5rem 1.25rem 0;
-  padding: 0.75rem 0.75rem 0.6rem;
+  margin: 0 -0.5rem var(--space-3) 0;
+  padding: var(--space-1);
   text-align: center;
   background: var(--colour-alpine);
   border: 1px solid var(--colour-sky);
-  border-radius: 0.5rem;
-  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.16);
+  border-radius: 0.3125rem;
+  box-shadow: var(--shadow-card);
   transform: rotate(-5deg);
 }
 
@@ -4884,31 +4607,33 @@ svg [hidden] {
 .qr-card__label {
   display: block;
   margin-top: 0.4rem;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--colour-gold-ink);
 }
 
+/* The phone is drawn at device scale, so its inner type sits below the
+   site's smallest token. */
 .phone {
   flex: none;
   width: 17.5rem;
   padding: 0.55rem;
-  background: var(--colour-navy);
+  background: var(--colour-sapphire);
   border-radius: 2.6rem;
-  box-shadow: 0 30px 60px rgba(30, 58, 95, 0.25);
+  box-shadow: var(--shadow-card);
 }
 
 .phone__screen {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 33rem;
+  min-height: 33rem;
   padding: 2.4rem 1.1rem 1.4rem;
   overflow: hidden;
   background: var(--colour-alpine);
   border-radius: 2.1rem;
+}
+
+/* Fixed height once tabs are live, so the phone doesn't resize as they change. */
+.js .phone__screen {
+  height: 33rem;
 }
 
 .phone__screen::after {
@@ -4918,7 +4643,7 @@ svg [hidden] {
   left: 50%;
   width: 6rem;
   height: 4px;
-  background: #D5DEE8;
+  background: var(--colour-sky);
   border-radius: 999px;
   transform: translateX(-50%);
 }
@@ -4929,7 +4654,7 @@ svg [hidden] {
   left: 50%;
   width: 5.5rem;
   height: 1.35rem;
-  background: var(--colour-navy);
+  background: var(--colour-sapphire);
   border-radius: 999px;
   transform: translateX(-50%);
 }
@@ -4938,7 +4663,7 @@ svg [hidden] {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 0.8rem;
+  padding-bottom: var(--space-1);
   border-bottom: 1px solid var(--colour-sky);
 }
 
@@ -4953,11 +4678,11 @@ svg [hidden] {
 .phone__stone {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-block: 0.9rem;
-  padding: 0.7rem;
+  gap: var(--space-1);
+  margin-block: var(--space-2);
+  padding: var(--space-1);
   background: var(--colour-sky);
-  border-radius: 0.75rem;
+  border-radius: 0.3125rem;
 }
 
 .phone__gem {
@@ -4965,7 +4690,7 @@ svg [hidden] {
   width: 3.4rem;
   height: 3.4rem;
   background: var(--colour-alpine);
-  border-radius: 0.5rem;
+  border-radius: 0.3125rem;
 }
 
 .phone__stone-name {
@@ -4984,36 +4709,27 @@ svg [hidden] {
 
 .phone__tablist {
   display: flex;
-  margin-bottom: 0.8rem;
+  margin-bottom: var(--space-2);
   padding: 3px;
-  background: var(--colour-off-sky);
-  border-radius: 999px;
-}
-
-.phone__tablist[hidden] {
-  display: none;
+  background: var(--colour-sky);
+  border-radius: 0.3125rem;
 }
 
 .phone__tab {
   flex: 1;
-  padding: 0.45rem 0;
+  padding: var(--space-1) 0;
   font: inherit;
   font-size: 0.75rem;
   color: var(--colour-sapphire);
   background: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0.3125rem;
   cursor: pointer;
 }
 
 .phone__tab[aria-selected="true"] {
   font-weight: 500;
   background: var(--colour-alpine);
-  box-shadow: 0 2px 6px rgba(30, 58, 95, 0.12);
-}
-
-.phone__panel + .phone__panel {
-  margin-top: 0.8rem;
 }
 
 .phone__steps {
@@ -5026,13 +4742,13 @@ svg [hidden] {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: var(--space-1);
   padding-block: 0.42rem;
   font-size: 0.8125rem;
-  font-weight: 400;
   color: var(--colour-sapphire);
 }
 
+/* The thread between ticks. */
 .phone__steps li:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -5064,31 +4780,17 @@ svg [hidden] {
   transform: rotate(45deg);
 }
 
-/* The journey ticks itself off once the phone scrolls into view. */
-.js .reveal .phone__steps li {
-  opacity: 0;
-}
-
-.js .reveal.is-visible .phone__steps li {
-  animation: prov-fade-up 350ms ease-out both;
-}
-
-.js .reveal.is-visible .phone__steps li:nth-child(2) { animation-delay: 120ms; }
-.js .reveal.is-visible .phone__steps li:nth-child(3) { animation-delay: 240ms; }
-.js .reveal.is-visible .phone__steps li:nth-child(4) { animation-delay: 360ms; }
-.js .reveal.is-visible .phone__steps li:nth-child(5) { animation-delay: 480ms; }
-
 .phone__grades {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: var(--space-1);
   margin: 0;
 }
 
 .phone__grades div {
-  padding: 0.6rem 0.7rem;
-  background: var(--colour-off-sky);
-  border-radius: 0.6rem;
+  padding: var(--space-1);
+  background: var(--colour-sky);
+  border-radius: 0.3125rem;
 }
 
 .phone__grades dd {
@@ -5099,7 +4801,7 @@ svg [hidden] {
 }
 
 .phone__note {
-  margin-top: 0.6rem;
+  margin-top: var(--space-1);
   font-size: 0.75rem;
   color: var(--colour-muted);
 }
@@ -5110,27 +4812,9 @@ svg [hidden] {
   list-style: none;
 }
 
-.phone__docs button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.55rem 0;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  text-align: left;
-  color: var(--colour-sapphire);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--colour-sky);
-  cursor: pointer;
-}
-
-/* --- Records strip: sideways scroll of every record type ------------------- */
+/* --- Records strip: sideways scroll of every record type -------------------- */
 
 .records-strip {
-  padding-block: var(--space-5) var(--space-6);
   border-top: 1px solid var(--colour-sky);
 }
 
@@ -5142,33 +4826,9 @@ svg [hidden] {
   margin-bottom: var(--space-3);
 }
 
-.records-strip__title {
-  font-size: var(--size-h2);
-}
-
 .records-strip__controls {
   display: flex;
   gap: var(--space-1);
-}
-
-.records-strip__controls[hidden] {
-  display: none;
-}
-
-.records-strip__arrow {
-  width: 2.75rem;
-  height: 2.75rem;
-  font: inherit;
-  font-size: 1.125rem;
-  color: var(--colour-sapphire);
-  background: var(--colour-alpine);
-  border: 1px solid var(--colour-sapphire);
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.records-strip__arrow:hover {
-  background: var(--colour-sky);
 }
 
 .records-strip__arrow:disabled {
@@ -5177,10 +4837,11 @@ svg [hidden] {
 }
 
 .records-strip__track {
+  --card-width: 15rem;
   display: flex;
   gap: var(--space-2);
   margin: 0;
-  padding: 0.5rem var(--bleed-inset) var(--space-3);
+  padding: var(--space-1) var(--bleed-inset) var(--space-3);
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -5191,7 +4852,7 @@ svg [hidden] {
 }
 
 .records-strip__track > li {
-  flex: 0 0 15rem;
+  flex: 0 0 var(--card-width);
   scroll-snap-align: start;
 }
 
@@ -5200,48 +4861,34 @@ svg [hidden] {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 0.75rem 0.75rem 1rem;
+  padding: var(--space-1) var(--space-1) var(--space-2);
   font: inherit;
   text-align: left;
   background: var(--colour-alpine);
   border: 1px solid var(--colour-sky);
-  border-radius: 0.5rem;
+  border-radius: 0.3125rem;
   cursor: pointer;
-  transition: transform 250ms ease-out, box-shadow 250ms ease-out, border-color 250ms ease-out;
 }
 
-.records-card:hover,
-.records-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: var(--colour-gold-light);
-  box-shadow: 0 18px 36px rgba(30, 58, 95, 0.12);
+.records-card:hover {
+  border-color: var(--colour-botswana-ink);
 }
 
 .records-card__thumb {
-  margin-bottom: 0.85rem;
-}
-
-.records-card__stage {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--colour-gold-ink);
+  margin-bottom: var(--space-2);
 }
 
 .records-card__title {
   margin-top: 0.25rem;
   font-family: var(--font-heading);
-  font-size: 1.0625rem;
-  line-height: 1.3;
+  line-height: var(--leading-heading);
   color: var(--colour-sapphire);
 }
 
 .records-card__action {
   margin-top: auto;
-  padding-top: 0.75rem;
+  padding-top: var(--space-1);
   font-size: var(--size-small);
-  font-weight: 400;
   color: var(--colour-botswana-ink);
 }
 
@@ -5249,9 +4896,8 @@ svg [hidden] {
   content: " \2192" / "";
 }
 
-/* Document thumbnails — built in CSS and sized in em, so the dialog can show
-   the same thumbnail larger by changing one font-size. A sky border frames
-   a white page. */
+/* Document thumbnails, built in CSS and sized in em, so the preview dialog
+   shows the same thumbnail larger by setting --thumb-size. */
 .doc-thumb {
   position: relative;
   display: flex;
@@ -5262,17 +4908,16 @@ svg [hidden] {
   aspect-ratio: 4 / 3;
   padding: 1em;
   overflow: hidden;
-  font-size: 10px;
+  font-size: var(--thumb-size, 0.625rem);
   background: var(--colour-alpine);
   border: 1.4em solid var(--colour-sky);
   border-radius: 0.3125rem;
-  box-shadow: inset 0 0 0 1px #DCE5EE;
 }
 
 .doc-thumb__title {
   font-family: var(--font-heading);
   font-size: 1.25em;
-  line-height: 1.2;
+  line-height: var(--leading-heading);
   text-align: center;
   color: var(--colour-sapphire);
 }
@@ -5280,7 +4925,7 @@ svg [hidden] {
 .doc-thumb__line {
   width: 80%;
   height: 0.35em;
-  background: #E3EAF1;
+  background: var(--colour-sky);
   border-radius: 99px;
 }
 
@@ -5296,7 +4941,7 @@ svg [hidden] {
   border-radius: 50%;
 }
 
-/* A gem in a double frame — the origin document's mark. */
+/* A gem in a double frame, the origin document's mark. */
 .doc-thumb__mark {
   flex: none;
   width: 1.9em;
@@ -5313,7 +4958,7 @@ svg [hidden] {
   bottom: 0.8em;
   width: 2.6em;
   height: 2.6em;
-  border: 0.15em solid var(--colour-olive-ink);
+  border: 0.15em solid var(--colour-sapphire);
   border-radius: 50%;
   opacity: 0.55;
   transform: rotate(-12deg);
@@ -5328,20 +4973,18 @@ svg [hidden] {
 
 .doc-thumb__table span {
   height: 0.6em;
-  background: #E3EAF1;
+  background: var(--colour-sky);
   border-radius: 0.2em;
 }
 
 .doc-thumb__table span:nth-child(odd) {
   background: var(--colour-gold-light);
-  opacity: 0.6;
 }
 
 .doc-thumb--photo {
   padding: 0.6em;
   background: var(--colour-sky);
   border: 0;
-  box-shadow: none;
 }
 
 .doc-thumb--photo > svg {
@@ -5357,16 +5000,16 @@ svg [hidden] {
   height: 70%;
 }
 
-.doc-thumb__alt {
+.doc-thumb--photo .doc-thumb__alt {
   position: absolute;
   right: 0.8em;
   bottom: 0.8em;
-  width: 32% !important;
-  height: auto !important;
+  width: 32%;
+  height: auto;
   padding: 0.3em;
   background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
   border-radius: 0.3em;
-  box-shadow: 0 0.3em 0.8em rgba(30, 58, 95, 0.15);
   transform: rotate(14deg);
 }
 
@@ -5379,7 +5022,7 @@ svg [hidden] {
   padding: 0.25em 0.55em;
   font-size: 1.05em;
   color: var(--colour-sapphire);
-  background: var(--colour-off-sky);
+  background: var(--colour-sky);
   border-radius: 0.3em;
 }
 
@@ -5397,13 +5040,13 @@ svg [hidden] {
   font-weight: 500;
   letter-spacing: 0.12em;
   color: var(--colour-sapphire);
-  background: linear-gradient(to bottom, #C7DEF0 0 38%, var(--colour-alpine) 38% 62%, #A8CCE8 62%);
+  background: linear-gradient(to bottom, var(--colour-ice-light) 0 38%, var(--colour-alpine) 38% 62%, var(--colour-ice) 62%);
   border: 0.3em solid var(--colour-sapphire);
   border-radius: 50%;
   box-shadow: 0 0 0 0.3em var(--colour-gold-light);
 }
 
-/* --- Record preview dialog ------------------------------------------------- */
+/* --- Record preview dialog -------------------------------------------------- */
 
 .record-preview {
   width: 100%;
@@ -5412,16 +5055,11 @@ svg [hidden] {
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 0.5rem;
-  box-shadow: 0 30px 80px rgba(16, 30, 50, 0.35);
-}
-
-.record-preview[open] {
-  animation: prov-fade-up 250ms ease-out;
+  border-radius: 0.3125rem;
 }
 
 .record-preview::backdrop {
-  background: rgba(30, 58, 95, 0.55);
+  background: color-mix(in srgb, var(--colour-sapphire) 55%, transparent);
 }
 
 .record-preview__inner {
@@ -5431,6 +5069,7 @@ svg [hidden] {
 }
 
 .record-preview__media {
+  --thumb-size: var(--size-body);
   display: grid;
   place-items: center;
   min-height: 22rem;
@@ -5440,9 +5079,7 @@ svg [hidden] {
 
 .record-preview__media .doc-thumb {
   width: 100%;
-  font-size: 17px;
   border-color: var(--colour-alpine);
-  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.12);
 }
 
 .record-preview__media .doc-thumb--photo {
@@ -5453,11 +5090,6 @@ svg [hidden] {
   display: flex;
   flex-direction: column;
   padding: var(--space-4);
-}
-
-.record-preview__title {
-  margin-bottom: var(--space-2);
-  font-size: var(--size-h2);
 }
 
 .record-preview__note {
@@ -5472,48 +5104,22 @@ svg [hidden] {
   padding-top: var(--space-3);
 }
 
-.record-preview__nav .button {
-  padding: 0.6rem 1.2rem;
-  font-size: var(--size-small);
-}
-
 .record-preview__close {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 2.5rem;
-  height: 2.5rem;
+  top: var(--space-1);
+  right: var(--space-1);
+  padding: 0.25rem var(--space-2);
   font-size: 1.5rem;
   line-height: 1;
-  color: var(--colour-sapphire);
-  background: var(--colour-alpine);
-  border: 1px solid var(--colour-sky);
-  border-radius: 50%;
-  cursor: pointer;
 }
 
-/* --- Evidence: full vs partial records ------------------------------------- */
-
-.evidence__grid {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: var(--space-5);
-  align-items: center;
-}
-
-.evidence__copy p + p {
-  margin-top: var(--space-2);
-}
+/* --- Evidence: full vs partial records -------------------------------------- */
 
 .evidence__panel {
   padding: var(--space-4);
   background: var(--colour-alpine);
-  border-radius: 0.5rem;
-  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.08);
-}
-
-.evidence__switch {
-  margin-bottom: var(--space-3);
+  border-radius: 0.3125rem;
+  box-shadow: var(--shadow-card);
 }
 
 .evidence__list {
@@ -5525,9 +5131,9 @@ svg [hidden] {
 .evidence__item {
   display: grid;
   grid-template-columns: 1.25rem 1fr auto;
-  gap: 0.9rem;
+  gap: var(--space-2);
   align-items: center;
-  padding-block: 0.85rem;
+  padding-block: var(--space-2);
   border-bottom: 1px solid var(--colour-sky);
 }
 
@@ -5538,30 +5144,20 @@ svg [hidden] {
   background: var(--colour-sapphire);
   border: 1px solid var(--colour-sapphire);
   transform: rotate(45deg);
-  transition: background 300ms ease-out, border-color 300ms ease-out;
 }
 
-.evidence__name {
-  font-weight: 400;
-  color: var(--colour-sapphire);
-  transition: color 300ms ease-out;
-}
-
+.evidence__name,
 .evidence__state {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--colour-olive-ink);
+  color: var(--colour-sapphire);
 }
 
-.evidence__item.is-missing .evidence__gem {
+.evidence__item--missing .evidence__gem {
   background: var(--colour-alpine);
-  border: 1px dashed #8C99A8;
+  border: 1px dashed var(--colour-muted);
 }
 
-.evidence__item.is-missing .evidence__name,
-.evidence__item.is-missing .evidence__state {
+.evidence__item--missing .evidence__name,
+.evidence__item--missing .evidence__state {
   color: var(--colour-muted);
 }
 
@@ -5575,41 +5171,11 @@ svg [hidden] {
   color: var(--colour-sapphire);
 }
 
-/* --- Shared motion --------------------------------------------------------- */
-
-@keyframes prov-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes prov-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* --- Responsive ------------------------------------------------------------ */
-
-@media (max-width: 1000px) {
-  .journey-map {
-    --journey-dot: 4.5rem;
-  }
-
-  .journey-map__name {
-    font-size: 0.9375rem;
-  }
-}
+/* --- Responsive ------------------------------------------------------------- */
 
 @media (max-width: 900px) {
-  .prov-hero__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .prov-hero__figure {
-    max-width: 30rem;
-    margin-inline: auto;
-  }
-
-  /* One column on the spine: number on the line, then title, visual, copy. */
+  /* One column on the spine: the number sits on the line, then title, visual,
+     copy. */
   .stage {
     --stage-pad: var(--space-4);
     --node-top: calc(var(--stage-pad) + 1.15rem);
@@ -5624,7 +5190,10 @@ svg [hidden] {
       "spine visual"
       "spine body";
     column-gap: var(--space-2);
-    row-gap: var(--space-3);
+  }
+
+  .stage__visual {
+    margin-bottom: var(--space-3);
   }
 
   .stage__number {
@@ -5632,13 +5201,12 @@ svg [hidden] {
   }
 
   .stage__node {
-    width: 2.25rem;
-    height: 2.25rem;
     display: grid;
     place-items: center;
-    font-size: 0.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: var(--size-eyebrow);
     font-weight: 500;
-    letter-spacing: 0.04em;
     color: var(--colour-gold-ink);
     border-color: var(--colour-gold-light);
     border-radius: 50%;
@@ -5650,42 +5218,13 @@ svg [hidden] {
     color: var(--colour-alpine);
   }
 
-  .stage__visual {
-    padding: var(--space-3);
-  }
-
-  .stage__visual--bare {
-    padding: 0;
-  }
-
-  .journey-nav__inner {
-    justify-content: flex-start;
-    padding-inline: 0;
-  }
-
-  .journey-nav__list {
-    padding-inline: var(--space-2);
-  }
-
-  .evidence__grid {
-    grid-template-columns: 1fr;
-  }
-
   .record-preview__inner {
     grid-template-columns: 1fr;
   }
 
   .record-preview__media {
+    --thumb-size: 0.75rem;
     min-height: 0;
-    padding: var(--space-3) var(--space-3) var(--space-2);
-  }
-
-  .record-preview__media .doc-thumb {
-    font-size: 12px;
-  }
-
-  .record-preview__text {
-    padding: var(--space-3);
   }
 }
 
@@ -5694,7 +5233,6 @@ svg [hidden] {
   .journey-map {
     --journey-dot: 3.75rem;
     grid-template-columns: 1fr;
-    gap: var(--space-2);
     max-width: 24rem;
     margin-inline: auto;
   }
@@ -5706,15 +5244,6 @@ svg [hidden] {
     right: auto;
     width: 1px;
     height: auto;
-    transform-origin: top center;
-  }
-
-  .js .journey-map.reveal::before {
-    transform: scaleY(0);
-  }
-
-  .js .journey-map.reveal.is-visible::before {
-    transform: scaleY(1);
   }
 
   .journey-map__link {
@@ -5728,16 +5257,21 @@ svg [hidden] {
     height: 28px;
   }
 
-  .journey-map__number {
-    margin-top: 0;
-  }
-
   .journey-map__name {
     max-width: none;
   }
 
+  /* Every pixel counts in a 390px panel. */
+  .stage__visual {
+    padding: var(--space-2);
+  }
+
   .record-list {
     grid-template-columns: 1fr;
+  }
+
+  .record-card {
+    padding: var(--space-2);
   }
 
   .record-card__fields {
@@ -5753,32 +5287,14 @@ svg [hidden] {
     display: none;
   }
 
-  .record-card,
-  .report-card {
-    padding: var(--space-2);
-  }
-
-  .record-card__kicker,
-  .report-card__kicker {
-    letter-spacing: 0.08em;
-  }
-
-  .grading__tab {
-    padding-inline: 0.75rem;
-    font-size: 0.8125rem;
-  }
-
-  .record-card__gem {
-    width: 4rem;
-    height: 4rem;
-  }
-
-  .record-card__ref {
-    font-size: 1.0625rem;
-  }
-
-  .stage-tabs__list {
-    gap: var(--space-3);
+  /* These toggles are short enough to wrap, so they don't take the pill
+     rows' scroll-sideways rule from 15. */
+  .origin-map__switch,
+  .plan-view__switch,
+  .grading__switch,
+  .evidence__switch {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 
   .phone {
@@ -5786,25 +5302,7 @@ svg [hidden] {
   }
 
   .phone__screen {
-    height: 32rem;
     padding-inline: 0.9rem;
-  }
-
-  .phone__stone-name {
-    font-size: 0.875rem;
-  }
-
-  /* The toggles here are short enough to wrap, so they don't take the
-     site's scroll-sideways pill row. */
-  .origin-map__switch,
-  .plan-view__switch,
-  .evidence__switch {
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-
-  .plan-view__switch .pill-group__label {
-    display: none;
   }
 
   /* The QR card tucks under the phone's lower bezel, clear of the screen. */
@@ -5823,8 +5321,8 @@ svg [hidden] {
     height: 5rem;
   }
 
-  .records-strip__track > li {
-    flex-basis: 13rem;
+  .records-strip__track {
+    --card-width: 13rem;
   }
 
   .records-strip__head {
@@ -5838,22 +5336,8 @@ svg [hidden] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .journey-map.reveal::before {
-    transform: none;
-  }
-
-  .js .reveal .phone__steps li {
-    opacity: 1;
-  }
-
+  .journey-nav__list,
   .records-strip__track {
     scroll-behavior: auto;
-  }
-
-  .records-card:hover,
-  .records-card:focus-visible,
-  .report-card:hover,
-  .journey-map__link:hover .journey-map__image {
-    transform: none;
   }
 }
