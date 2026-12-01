@@ -20,6 +20,7 @@
    14. Footer
    15. Responsive
    16. Accessibility & motion
+   17. Provenance journey (provenance page only)
    ========================================================================== */
 
 
@@ -3783,5 +3784,2076 @@ a.pill {
     flex-wrap: wrap;
     width: auto;
     transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   17. Provenance journey (provenance.html only)
+   Six stages on one spine, each with an interactive visual. Every control
+   here is progressive: without JS the toggles and tab rows stay [hidden],
+   panels stack, and the page reads top to bottom as plain content.
+   ========================================================================== */
+
+/* The gem drawings live in one off-screen sprite and are reused by <use>. */
+.gem-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The UA's [hidden] rule only covers HTML elements, not SVG children. */
+svg [hidden] {
+  display: none;
+}
+
+/* Small "this is an example" marker on every illustrative record. */
+.sample-tag {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--colour-muted);
+  border: 1px dashed #B9C3CF;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* --- Hero ---------------------------------------------------------------- */
+
+.prov-hero__grid {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+.prov-hero__accent {
+  display: block;
+  margin-top: 0.4em;
+  font-size: 0.62em;
+  font-style: italic;
+  color: var(--colour-botswana-ink);
+}
+
+.prov-hero__figure {
+  position: relative;
+  margin: 0;
+}
+
+/* Multiply lets the drawing's paper ground drop into the hero's own. */
+.prov-hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+/* --- Journey overview: six stages on one line ------------------------------ */
+
+.journey-intro__head {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.journey-map {
+  --journey-dot: 5.5rem;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-2);
+  position: relative;
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* The connecting line runs from the first image's centre to the last. */
+.journey-map::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--journey-dot) / 2);
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 1px;
+  background: var(--colour-gold-light);
+  transform-origin: left center;
+}
+
+.js .journey-map.reveal::before {
+  transform: scaleX(0);
+}
+
+.js .journey-map.reveal.is-visible::before {
+  transform: scaleX(1);
+  transition: transform 900ms ease-out 150ms;
+}
+
+.journey-map__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--colour-sapphire);
+}
+
+.journey-map__image {
+  width: var(--journey-dot);
+  height: var(--journey-dot);
+  padding: 4px;
+  border: 1px solid var(--colour-gold-light);
+  border-radius: 50%;
+  background: var(--colour-alpine);
+  object-fit: cover;
+  transition: transform 250ms ease-out, border-color 250ms ease-out;
+}
+
+.journey-map__image--qr {
+  display: grid;
+  place-items: center;
+  color: var(--colour-alpine);
+  background: var(--colour-sapphire);
+  border-color: var(--colour-sapphire);
+  /* The white ring the photographs get from padding + white ground. */
+  box-shadow: inset 0 0 0 4px var(--colour-alpine);
+}
+
+.journey-map__link:hover .journey-map__image,
+.journey-map__link:focus-visible .journey-map__image {
+  transform: translateY(-4px);
+  border-color: var(--colour-botswana-ink);
+}
+
+.journey-map__number {
+  margin-top: 0.35rem;
+  font-size: var(--size-eyebrow);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--colour-gold-ink);
+}
+
+.journey-map__name {
+  max-width: 10rem;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.journey-map__link:hover .journey-map__name {
+  color: var(--colour-botswana-ink);
+}
+
+/* --- Sticky stage navigation ---------------------------------------------- */
+
+.journey {
+  position: relative;
+}
+
+/* Under the mobile menu (z 30) so an open menu still covers it. */
+.journey-nav {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.95);
+  border-block: 1px solid var(--colour-sky);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .journey-nav {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+  }
+}
+
+.journey-nav__inner {
+  display: flex;
+  justify-content: center;
+}
+
+.journey-nav__list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.journey-nav__list::-webkit-scrollbar {
+  display: none;
+}
+
+.journey-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.85rem 0.9rem;
+  font-size: var(--size-small);
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--colour-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 200ms ease-out, border-color 200ms ease-out;
+}
+
+.journey-nav__link:hover {
+  color: var(--colour-sapphire);
+}
+
+.journey-nav__link[aria-current="step"] {
+  color: var(--colour-sapphire);
+  border-bottom-color: var(--colour-botswana-ink);
+}
+
+.journey-nav__num {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--colour-gold-ink);
+}
+
+.journey-nav__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+}
+
+.journey-nav__bar {
+  display: block;
+  height: 100%;
+  background: var(--colour-gold);
+  transform-origin: left center;
+  transform: scaleX(var(--progress, 0));
+}
+
+/* --- Stage layout: copy | spine | visual, alternating ---------------------- */
+
+.stage {
+  --stage-pad: var(--space-5);
+  --node-top: calc(var(--stage-pad) + 3.1rem);
+  padding-block: var(--stage-pad);
+  scroll-margin-top: 3.25rem;
+}
+
+.stage__grid {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "head spine visual"
+    "body spine visual";
+  column-gap: var(--space-3);
+  align-items: start;
+}
+
+.stage--flip .stage__grid {
+  grid-template-areas:
+    "visual spine head"
+    "visual spine body";
+}
+
+.stage__head {
+  grid-area: head;
+}
+
+.stage__body {
+  grid-area: body;
+}
+
+.stage__visual {
+  grid-area: visual;
+  align-self: center;
+  padding: var(--space-4);
+  background: var(--colour-sky);
+  border: 1px solid var(--colour-alpine);
+  border-radius: 0.3125rem;
+}
+
+.stage__visual--bare {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* The spine runs the stage's full height, past its padding, so the six
+   segments meet and read as one line down the page. */
+.stage__spine {
+  grid-area: spine;
+  position: relative;
+  align-self: stretch;
+  margin-block: calc(var(--stage-pad) * -1);
+}
+
+.stage__spine::before,
+.stage__spine-fill {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--spine-top, 0);
+  bottom: var(--spine-bottom, 0);
+  width: 1px;
+  background: var(--colour-gold-light);
+}
+
+/* Fills with the stage as it scrolls past (set by JS as --fill). */
+.stage__spine-fill {
+  width: 2px;
+  margin-left: -0.5px;
+  background: var(--colour-sapphire);
+  transform-origin: top center;
+  transform: scaleY(var(--fill, 0));
+}
+
+/* The line starts at the first node and ends at the last. */
+.stage:first-of-type .stage__spine {
+  --spine-top: var(--node-top);
+}
+
+.stage--passport .stage__spine {
+  --spine-bottom: calc(100% - var(--node-top));
+}
+
+.stage__node {
+  position: absolute;
+  left: 50%;
+  top: var(--node-top);
+  width: 0.875rem;
+  height: 0.875rem;
+  font-size: 0;
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: background 250ms ease-out, border-color 250ms ease-out;
+}
+
+.stage.is-active .stage__node,
+.stage.is-past .stage__node {
+  background: var(--colour-sapphire);
+  border-color: var(--colour-sapphire);
+}
+
+/* Big outlined numeral — the stage's mark, seen before it's read. */
+.stage__number {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(3.5rem, 7vw, 5.25rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--colour-gold);
+  margin-bottom: var(--space-2);
+}
+
+@supports not (-webkit-text-stroke: 1px black) {
+  .stage__number {
+    color: var(--colour-gold-light);
+  }
+}
+
+.stage__title {
+  font-size: var(--size-h2);
+  margin-bottom: var(--space-1);
+}
+
+.stage__tagline {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--colour-botswana-ink);
+}
+
+.stage__prose {
+  margin-top: var(--space-3);
+}
+
+.stage__prose p + p {
+  margin-top: var(--space-2);
+}
+
+.stage__closing {
+  margin-block: var(--space-3);
+  padding-left: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  line-height: 1.35;
+  color: var(--colour-sapphire);
+  border-left: 2px solid var(--colour-gold);
+}
+
+/* --- Stage tabs: "The stage" / "Records" ---------------------------------- */
+
+.stage-tabs {
+  margin-top: var(--space-3);
+}
+
+.stage-tabs__list {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--colour-sky);
+}
+
+.stage-tabs__list[hidden] {
+  display: none;
+}
+
+.stage-tabs__tab {
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 500;
+  color: var(--colour-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.stage-tabs__tab:hover {
+  color: var(--colour-botswana-ink);
+}
+
+.stage-tabs__tab[aria-selected="true"] {
+  color: var(--colour-sapphire);
+  border-bottom-color: var(--colour-botswana-ink);
+}
+
+.stage-tabs__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  margin-left: 0.3rem;
+  font-size: 0.6875rem;
+  color: var(--colour-sapphire);
+  background: var(--colour-sky);
+  border-radius: 999px;
+}
+
+.stage-tabs__panel + .stage-tabs__panel {
+  margin-top: var(--space-3);
+}
+
+.stage-tabs__panel p + p {
+  margin-top: var(--space-2);
+}
+
+.stage-tabs__heading {
+  font-family: var(--font-body);
+  font-size: var(--size-eyebrow);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--colour-gold-ink);
+  margin-bottom: var(--space-2);
+}
+
+/* Once the tab row is live, the "Records" tab names the panel, so its own
+   heading steps back to screen readers only. */
+.stage-tabs.is-ready .stage-tabs__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.js [data-tabs].is-ready [role="tabpanel"]:not([hidden]) {
+  animation: prov-fade-up 260ms ease-out;
+}
+
+/* Records as small document chips — two up. */
+.record-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  font-size: var(--size-small);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--colour-sapphire);
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
+  border-radius: 0.3125rem;
+}
+
+.record-list__item::before,
+.record-card__doc-icon,
+.phone__docs button::before {
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.95rem;
+  border: 1px solid var(--colour-gold);
+  border-radius: 1px;
+  background:
+    linear-gradient(var(--colour-gold-light), var(--colour-gold-light)) no-repeat center 35% / 55% 1px,
+    linear-gradient(var(--colour-gold-light), var(--colour-gold-light)) no-repeat center 65% / 55% 1px;
+}
+
+.js [data-tabs].is-ready .record-list__item {
+  animation: prov-fade-up 320ms ease-out both;
+}
+
+.js [data-tabs].is-ready .record-list__item:nth-child(2) { animation-delay: 60ms; }
+.js [data-tabs].is-ready .record-list__item:nth-child(3) { animation-delay: 120ms; }
+.js [data-tabs].is-ready .record-list__item:nth-child(4) { animation-delay: 180ms; }
+
+/* --- 01 Origin: country toggle over the watercolour maps ------------------- */
+
+.origin-map__switch {
+  margin-bottom: var(--space-3);
+}
+
+/* Five countries: a touch tighter than the default pill so they share a row. */
+.origin-map__switch {
+  gap: 0.375rem;
+}
+
+.origin-map__switch .pill {
+  padding-inline: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.origin-map__figure {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: var(--space-3);
+  aspect-ratio: 1 / 1;
+  background: var(--colour-alpine);
+  border-radius: 0.3125rem;
+}
+
+.origin-map__image {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+/* Base img { display: block } outranks the UA's [hidden] rule. */
+.origin-map__image[hidden] {
+  display: none;
+}
+
+.js .origin-map__image:not([hidden]) {
+  animation: prov-fade 350ms ease-out;
+}
+
+/* --- 02 Registration: an example record card ------------------------------- */
+
+.record-card {
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: var(--space-3);
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
+  border-radius: 0.5rem;
+  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.1);
+}
+
+.record-card__head,
+.report-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.record-card__kicker,
+.report-card__kicker,
+.record-card__linked-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--colour-gold-ink);
+}
+
+.record-card__stone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--colour-sky);
+}
+
+.record-card__gem {
+  flex: none;
+  width: 5.25rem;
+  height: 5.25rem;
+  padding: 0.35rem;
+  background: var(--colour-sky);
+  border-radius: 0.3125rem;
+}
+
+.record-card__ref {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: var(--colour-sapphire);
+}
+
+.record-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+  font-size: var(--size-small);
+  font-weight: 400;
+  color: var(--colour-olive-ink);
+}
+
+.record-card__status-gem {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  background: var(--colour-olive);
+  transform: rotate(45deg);
+}
+
+.record-card__fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--colour-sky);
+}
+
+.record-card__fields dt,
+.phone__grades dt {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--colour-muted);
+}
+
+.record-card__fields dd {
+  margin: 0;
+  font-size: var(--size-small);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--colour-sapphire);
+}
+
+.record-card__linked {
+  padding-top: var(--space-2);
+}
+
+.record-card__doc {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.6rem 0;
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 400;
+  text-align: left;
+  color: var(--colour-sapphire);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--colour-sky);
+  cursor: pointer;
+}
+
+.record-card__doc:last-child {
+  border-bottom: 0;
+}
+
+.record-card__doc::after,
+.phone__docs button::after {
+  content: "\2192" / "";
+  margin-left: auto;
+  color: var(--colour-botswana-ink);
+  transition: transform 200ms ease-out;
+}
+
+.record-card__doc:hover,
+.phone__docs button:hover {
+  color: var(--colour-botswana-ink);
+}
+
+.record-card__doc:hover::after,
+.phone__docs button:hover::after {
+  transform: translateX(3px);
+}
+
+/* Photo variant: a frame with a dot rather than a page with lines. */
+.record-card__doc-icon--photo {
+  width: 0.95rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 55%, var(--colour-gold-light) 0 22%, transparent 24%);
+}
+
+/* --- 03 Planning: choose a planned shape over the rough --------------------- */
+
+.plan-view__switch {
+  margin-bottom: var(--space-3);
+}
+
+.plan-view__figure {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--colour-alpine);
+  border-radius: 0.3125rem;
+}
+
+.plan-view__svg {
+  display: block;
+  width: 100%;
+  max-width: 21rem;
+  margin-inline: auto;
+}
+
+.plan-view__rough-dim {
+  transition: opacity 400ms ease-out;
+}
+
+[data-plan-state="active"] .plan-view__rough-dim {
+  opacity: 0.28;
+}
+
+.js .plan-view__outline g:not([hidden]) {
+  animation: prov-fade 400ms ease-out;
+}
+
+.plan-view__caption {
+  margin-top: var(--space-2);
+  font-size: var(--size-small);
+  text-align: center;
+  color: var(--colour-muted);
+}
+
+.plan-view__legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--colour-sapphire);
+}
+
+.plan-view__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.plan-view__key {
+  display: inline-block;
+}
+
+.plan-view__key--outline {
+  width: 1.25rem;
+  border-top: 2px dashed var(--colour-gold-ink);
+}
+
+.plan-view__key--removed {
+  width: 0.8rem;
+  height: 0.8rem;
+  background: rgba(185, 201, 217, 0.45);
+  border: 1px solid rgba(30, 58, 95, 0.25);
+}
+
+/* --- 04 Cutting: before / after slider ------------------------------------- */
+
+.compare__frame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 0.3125rem;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.compare__frame:has(.compare__range:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.compare__layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.compare__layer--after {
+  background: var(--colour-alpine);
+}
+
+/* The rough side sits on a cooler ground so the split reads even where the
+   two drawings overlap. */
+.compare__layer--before {
+  background: var(--ground-icey);
+  clip-path: inset(0 calc(100% - var(--compare, 50%)) 0 0);
+}
+
+.compare__gem {
+  width: 76%;
+  height: auto;
+}
+
+.compare__label {
+  position: absolute;
+  top: var(--space-2);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--colour-sapphire);
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-gold-light);
+  border-radius: 999px;
+}
+
+.compare__label--before {
+  left: var(--space-2);
+}
+
+.compare__label--after {
+  right: var(--space-2);
+}
+
+.compare__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--compare, 50%);
+  width: 2px;
+  background: var(--colour-sapphire);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.compare__grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sapphire);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 18px rgba(30, 58, 95, 0.18);
+}
+
+/* Two chevrons, drawn. */
+.compare__grip::before,
+.compare__grip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-left: 1.5px solid var(--colour-sapphire);
+  border-bottom: 1.5px solid var(--colour-sapphire);
+}
+
+.compare__grip::before {
+  left: 0.7rem;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.compare__grip::after {
+  right: 0.7rem;
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+/* The range stays in the tab order for keyboard use; the pointer drags the
+   frame itself, so a vertical swipe on a phone still scrolls the page. */
+.compare__range {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  opacity: 0;
+}
+
+.compare__hint {
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--colour-muted);
+}
+
+/* --- 05 Grading: report / inscription switch ------------------------------- */
+
+.grading__switch {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto var(--space-3);
+  padding: 4px;
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-alpine);
+  border-radius: 999px;
+}
+
+.grading__switch[hidden] {
+  display: none;
+}
+
+.grading__tab {
+  padding: 0.5rem 1.1rem;
+  white-space: nowrap;
+  font: inherit;
+  font-size: var(--size-small);
+  color: var(--colour-sapphire);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 200ms ease-out, color 200ms ease-out;
+}
+
+.grading__tab[aria-selected="true"] {
+  color: var(--colour-alpine);
+  background: var(--colour-sapphire);
+}
+
+.grading__panel + .grading__panel {
+  margin-top: var(--space-3);
+}
+
+.report-card {
+  display: block;
+  width: 100%;
+  padding: var(--space-3);
+  font: inherit;
+  text-align: left;
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
+  border-radius: 0.5rem;
+  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.1);
+  cursor: pointer;
+  transition: transform 250ms ease-out, box-shadow 250ms ease-out;
+}
+
+.report-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 48px rgba(30, 58, 95, 0.14);
+}
+
+.report-card__body {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-2);
+}
+
+.report-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: 0.45rem;
+  font-size: var(--size-small);
+  border-bottom: 1px dotted #C9D6E3;
+}
+
+.report-card__row span:first-child {
+  color: var(--colour-muted);
+}
+
+.report-card__row span:last-child {
+  font-weight: 400;
+  color: var(--colour-sapphire);
+  text-align: right;
+}
+
+.report-card__gem {
+  width: 100%;
+  height: auto;
+}
+
+.report-card__open {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--size-small);
+  font-weight: 400;
+  color: var(--colour-sapphire);
+  border-bottom: 1px solid var(--colour-botswana-ink);
+}
+
+.loupe {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--colour-alpine);
+  border-radius: 0.3125rem;
+}
+
+.loupe__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.loupe__text {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  fill: var(--colour-sapphire);
+}
+
+.loupe__caption {
+  margin-top: var(--space-2);
+  font-size: var(--size-small);
+  color: var(--colour-muted);
+}
+
+/* --- 06 Passport: phone and QR card ---------------------------------------- */
+
+.passport {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-block: var(--space-3);
+}
+
+/* A sky disc behind the phone — the stage's panel, made round. */
+.passport::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 12%;
+  left: 50%;
+  width: min(30rem, 100%);
+  aspect-ratio: 1 / 1;
+  background: var(--colour-sky);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.qr-card {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: 0 -0.5rem 1.25rem 0;
+  padding: 0.75rem 0.75rem 0.6rem;
+  text-align: center;
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
+  border-radius: 0.5rem;
+  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.16);
+  transform: rotate(-5deg);
+}
+
+.qr-card__code {
+  display: block;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.qr-card__label {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--colour-gold-ink);
+}
+
+.phone {
+  flex: none;
+  width: 17.5rem;
+  padding: 0.55rem;
+  background: var(--colour-navy);
+  border-radius: 2.6rem;
+  box-shadow: 0 30px 60px rgba(30, 58, 95, 0.25);
+}
+
+.phone__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 33rem;
+  padding: 2.4rem 1.1rem 1.4rem;
+  overflow: hidden;
+  background: var(--colour-alpine);
+  border-radius: 2.1rem;
+}
+
+.phone__screen::after {
+  content: "";
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 6rem;
+  height: 4px;
+  background: #D5DEE8;
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.phone__notch {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.35rem;
+  background: var(--colour-navy);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.phone__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--colour-sky);
+}
+
+.phone__badge {
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--colour-gold-ink);
+}
+
+.phone__stone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 0.9rem;
+  padding: 0.7rem;
+  background: var(--colour-sky);
+  border-radius: 0.75rem;
+}
+
+.phone__gem {
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+  background: var(--colour-alpine);
+  border-radius: 0.5rem;
+}
+
+.phone__stone-name {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  color: var(--colour-sapphire);
+}
+
+.phone__stone-ref {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--colour-muted);
+}
+
+.phone__tablist {
+  display: flex;
+  margin-bottom: 0.8rem;
+  padding: 3px;
+  background: var(--colour-off-sky);
+  border-radius: 999px;
+}
+
+.phone__tablist[hidden] {
+  display: none;
+}
+
+.phone__tab {
+  flex: 1;
+  padding: 0.45rem 0;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--colour-sapphire);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.phone__tab[aria-selected="true"] {
+  font-weight: 500;
+  background: var(--colour-alpine);
+  box-shadow: 0 2px 6px rgba(30, 58, 95, 0.12);
+}
+
+.phone__panel + .phone__panel {
+  margin-top: 0.8rem;
+}
+
+.phone__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phone__steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.42rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--colour-sapphire);
+}
+
+.phone__steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 1.65rem;
+  bottom: -0.5rem;
+  width: 1px;
+  background: var(--colour-gold-light);
+}
+
+.phone__tick {
+  position: relative;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--colour-sapphire);
+  border-radius: 50%;
+}
+
+.phone__tick::after {
+  content: "";
+  position: absolute;
+  left: 0.38rem;
+  top: 0.22rem;
+  width: 0.28rem;
+  height: 0.5rem;
+  border-right: 1.5px solid var(--colour-alpine);
+  border-bottom: 1.5px solid var(--colour-alpine);
+  transform: rotate(45deg);
+}
+
+/* The journey ticks itself off once the phone scrolls into view. */
+.js .reveal .phone__steps li {
+  opacity: 0;
+}
+
+.js .reveal.is-visible .phone__steps li {
+  animation: prov-fade-up 350ms ease-out both;
+}
+
+.js .reveal.is-visible .phone__steps li:nth-child(2) { animation-delay: 120ms; }
+.js .reveal.is-visible .phone__steps li:nth-child(3) { animation-delay: 240ms; }
+.js .reveal.is-visible .phone__steps li:nth-child(4) { animation-delay: 360ms; }
+.js .reveal.is-visible .phone__steps li:nth-child(5) { animation-delay: 480ms; }
+
+.phone__grades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.phone__grades div {
+  padding: 0.6rem 0.7rem;
+  background: var(--colour-off-sky);
+  border-radius: 0.6rem;
+}
+
+.phone__grades dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  color: var(--colour-sapphire);
+}
+
+.phone__note {
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--colour-muted);
+}
+
+.phone__docs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phone__docs button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--colour-sapphire);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--colour-sky);
+  cursor: pointer;
+}
+
+/* --- Records strip: sideways scroll of every record type ------------------- */
+
+.records-strip {
+  padding-block: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--colour-sky);
+}
+
+.records-strip__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.records-strip__title {
+  font-size: var(--size-h2);
+}
+
+.records-strip__controls {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.records-strip__controls[hidden] {
+  display: none;
+}
+
+.records-strip__arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  font: inherit;
+  font-size: 1.125rem;
+  color: var(--colour-sapphire);
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sapphire);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.records-strip__arrow:hover {
+  background: var(--colour-sky);
+}
+
+.records-strip__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.records-strip__track {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0.5rem var(--bleed-inset) var(--space-3);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed-inset);
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--colour-gold-light) transparent;
+}
+
+.records-strip__track > li {
+  flex: 0 0 15rem;
+  scroll-snap-align: start;
+}
+
+.records-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.75rem 1rem;
+  font: inherit;
+  text-align: left;
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: transform 250ms ease-out, box-shadow 250ms ease-out, border-color 250ms ease-out;
+}
+
+.records-card:hover,
+.records-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--colour-gold-light);
+  box-shadow: 0 18px 36px rgba(30, 58, 95, 0.12);
+}
+
+.records-card__thumb {
+  margin-bottom: 0.85rem;
+}
+
+.records-card__stage {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--colour-gold-ink);
+}
+
+.records-card__title {
+  margin-top: 0.25rem;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--colour-sapphire);
+}
+
+.records-card__action {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: var(--size-small);
+  font-weight: 400;
+  color: var(--colour-botswana-ink);
+}
+
+.records-card__action::after {
+  content: " \2192" / "";
+}
+
+/* Document thumbnails — built in CSS and sized in em, so the dialog can show
+   the same thumbnail larger by changing one font-size. A sky border frames
+   a white page. */
+.doc-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  aspect-ratio: 4 / 3;
+  padding: 1em;
+  overflow: hidden;
+  font-size: 10px;
+  background: var(--colour-alpine);
+  border: 1.4em solid var(--colour-sky);
+  border-radius: 0.3125rem;
+  box-shadow: inset 0 0 0 1px #DCE5EE;
+}
+
+.doc-thumb__title {
+  font-family: var(--font-heading);
+  font-size: 1.25em;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--colour-sapphire);
+}
+
+.doc-thumb__line {
+  width: 80%;
+  height: 0.35em;
+  background: #E3EAF1;
+  border-radius: 99px;
+}
+
+.doc-thumb__line--short {
+  width: 55%;
+}
+
+.doc-thumb__seal {
+  flex: none;
+  width: 2.6em;
+  height: 2.6em;
+  border: 0.25em double var(--colour-gold);
+  border-radius: 50%;
+}
+
+/* A gem in a double frame — the origin document's mark. */
+.doc-thumb__mark {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  margin-block: 0.35em;
+  background: var(--colour-sky);
+  border: 0.2em double var(--colour-gold);
+  transform: rotate(45deg);
+}
+
+.doc-thumb__stamp {
+  position: absolute;
+  right: 1em;
+  bottom: 0.8em;
+  width: 2.6em;
+  height: 2.6em;
+  border: 0.15em solid var(--colour-olive-ink);
+  border-radius: 50%;
+  opacity: 0.55;
+  transform: rotate(-12deg);
+}
+
+.doc-thumb__table {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.45em;
+  width: 85%;
+}
+
+.doc-thumb__table span {
+  height: 0.6em;
+  background: #E3EAF1;
+  border-radius: 0.2em;
+}
+
+.doc-thumb__table span:nth-child(odd) {
+  background: var(--colour-gold-light);
+  opacity: 0.6;
+}
+
+.doc-thumb--photo {
+  padding: 0.6em;
+  background: var(--colour-sky);
+  border: 0;
+  box-shadow: none;
+}
+
+.doc-thumb--photo > svg {
+  width: auto;
+  height: 88%;
+}
+
+.doc-thumb--pair {
+  flex-direction: row;
+}
+
+.doc-thumb--pair > svg {
+  height: 70%;
+}
+
+.doc-thumb__alt {
+  position: absolute;
+  right: 0.8em;
+  bottom: 0.8em;
+  width: 32% !important;
+  height: auto !important;
+  padding: 0.3em;
+  background: var(--colour-alpine);
+  border-radius: 0.3em;
+  box-shadow: 0 0.3em 0.8em rgba(30, 58, 95, 0.15);
+  transform: rotate(14deg);
+}
+
+.doc-thumb__grades {
+  display: flex;
+  gap: 0.4em;
+}
+
+.doc-thumb__grades span {
+  padding: 0.25em 0.55em;
+  font-size: 1.05em;
+  color: var(--colour-sapphire);
+  background: var(--colour-off-sky);
+  border-radius: 0.3em;
+}
+
+.doc-thumb__mini-gem {
+  width: 3.2em;
+  height: 3.2em;
+}
+
+.doc-thumb__loupe {
+  display: grid;
+  place-items: center;
+  height: 86%;
+  aspect-ratio: 1 / 1;
+  font-size: 1.05em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--colour-sapphire);
+  background: linear-gradient(to bottom, #C7DEF0 0 38%, var(--colour-alpine) 38% 62%, #A8CCE8 62%);
+  border: 0.3em solid var(--colour-sapphire);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.3em var(--colour-gold-light);
+}
+
+/* --- Record preview dialog ------------------------------------------------- */
+
+.record-preview {
+  width: 100%;
+  max-width: min(56rem, calc(100% - 2rem));
+  /* The reset's margin: 0 would pin the modal to the top-left corner. */
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 30px 80px rgba(16, 30, 50, 0.35);
+}
+
+.record-preview[open] {
+  animation: prov-fade-up 250ms ease-out;
+}
+
+.record-preview::backdrop {
+  background: rgba(30, 58, 95, 0.55);
+}
+
+.record-preview__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+}
+
+.record-preview__media {
+  display: grid;
+  place-items: center;
+  min-height: 22rem;
+  padding: var(--space-4);
+  background: var(--colour-sky);
+}
+
+.record-preview__media .doc-thumb {
+  width: 100%;
+  font-size: 17px;
+  border-color: var(--colour-alpine);
+  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.12);
+}
+
+.record-preview__media .doc-thumb--photo {
+  background: var(--colour-alpine);
+}
+
+.record-preview__text {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+}
+
+.record-preview__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--size-h2);
+}
+
+.record-preview__note {
+  font-size: var(--size-small);
+  color: var(--colour-muted);
+}
+
+.record-preview__nav {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.record-preview__nav .button {
+  padding: 0.6rem 1.2rem;
+  font-size: var(--size-small);
+}
+
+.record-preview__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--colour-sapphire);
+  background: var(--colour-alpine);
+  border: 1px solid var(--colour-sky);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* --- Evidence: full vs partial records ------------------------------------- */
+
+.evidence__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.evidence__copy p + p {
+  margin-top: var(--space-2);
+}
+
+.evidence__panel {
+  padding: var(--space-4);
+  background: var(--colour-alpine);
+  border-radius: 0.5rem;
+  box-shadow: 0 18px 40px rgba(30, 58, 95, 0.08);
+}
+
+.evidence__switch {
+  margin-bottom: var(--space-3);
+}
+
+.evidence__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence__item {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--colour-sky);
+}
+
+.evidence__gem {
+  justify-self: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--colour-sapphire);
+  border: 1px solid var(--colour-sapphire);
+  transform: rotate(45deg);
+  transition: background 300ms ease-out, border-color 300ms ease-out;
+}
+
+.evidence__name {
+  font-weight: 400;
+  color: var(--colour-sapphire);
+  transition: color 300ms ease-out;
+}
+
+.evidence__state {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--colour-olive-ink);
+}
+
+.evidence__item.is-missing .evidence__gem {
+  background: var(--colour-alpine);
+  border: 1px dashed #8C99A8;
+}
+
+.evidence__item.is-missing .evidence__name,
+.evidence__item.is-missing .evidence__state {
+  color: var(--colour-muted);
+}
+
+.evidence__summary {
+  margin-top: var(--space-3);
+  font-size: var(--size-small);
+}
+
+.evidence__summary strong {
+  font-weight: 500;
+  color: var(--colour-sapphire);
+}
+
+/* --- Shared motion --------------------------------------------------------- */
+
+@keyframes prov-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes prov-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .journey-map {
+    --journey-dot: 4.5rem;
+  }
+
+  .journey-map__name {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .prov-hero__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prov-hero__figure {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  /* One column on the spine: number on the line, then title, visual, copy. */
+  .stage {
+    --stage-pad: var(--space-4);
+    --node-top: calc(var(--stage-pad) + 1.15rem);
+  }
+
+  .stage__grid,
+  .stage--flip .stage__grid {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "spine head"
+      "spine visual"
+      "spine body";
+    column-gap: var(--space-2);
+    row-gap: var(--space-3);
+  }
+
+  .stage__number {
+    display: none;
+  }
+
+  .stage__node {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--colour-gold-ink);
+    border-color: var(--colour-gold-light);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .stage.is-active .stage__node,
+  .stage.is-past .stage__node {
+    color: var(--colour-alpine);
+  }
+
+  .stage__visual {
+    padding: var(--space-3);
+  }
+
+  .stage__visual--bare {
+    padding: 0;
+  }
+
+  .journey-nav__inner {
+    justify-content: flex-start;
+    padding-inline: 0;
+  }
+
+  .journey-nav__list {
+    padding-inline: var(--space-2);
+  }
+
+  .evidence__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .record-preview__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .record-preview__media {
+    min-height: 0;
+    padding: var(--space-3) var(--space-3) var(--space-2);
+  }
+
+  .record-preview__media .doc-thumb {
+    font-size: 12px;
+  }
+
+  .record-preview__text {
+    padding: var(--space-3);
+  }
+}
+
+@media (max-width: 700px) {
+  /* The overview becomes a short vertical list on its own line. */
+  .journey-map {
+    --journey-dot: 3.75rem;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+
+  .journey-map::before {
+    top: calc(var(--journey-dot) / 2);
+    bottom: calc(var(--journey-dot) / 2);
+    left: calc(var(--journey-dot) / 2);
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform-origin: top center;
+  }
+
+  .js .journey-map.reveal::before {
+    transform: scaleY(0);
+  }
+
+  .js .journey-map.reveal.is-visible::before {
+    transform: scaleY(1);
+  }
+
+  .journey-map__link {
+    flex-direction: row;
+    gap: var(--space-2);
+    text-align: left;
+  }
+
+  .journey-map__image--qr svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .journey-map__number {
+    margin-top: 0;
+  }
+
+  .journey-map__name {
+    max-width: none;
+  }
+
+  .record-list {
+    grid-template-columns: 1fr;
+  }
+
+  .record-card__fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* The rows need the full card width; the gem is already in the stage. */
+  .report-card__body {
+    grid-template-columns: 1fr;
+  }
+
+  .report-card__gem {
+    display: none;
+  }
+
+  .record-card,
+  .report-card {
+    padding: var(--space-2);
+  }
+
+  .record-card__kicker,
+  .report-card__kicker {
+    letter-spacing: 0.08em;
+  }
+
+  .grading__tab {
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .record-card__gem {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .record-card__ref {
+    font-size: 1.0625rem;
+  }
+
+  .stage-tabs__list {
+    gap: var(--space-3);
+  }
+
+  .phone {
+    width: 15.5rem;
+  }
+
+  .phone__screen {
+    height: 32rem;
+    padding-inline: 0.9rem;
+  }
+
+  .phone__stone-name {
+    font-size: 0.875rem;
+  }
+
+  /* The toggles here are short enough to wrap, so they don't take the
+     site's scroll-sideways pill row. */
+  .origin-map__switch,
+  .plan-view__switch,
+  .evidence__switch {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .plan-view__switch .pill-group__label {
+    display: none;
+  }
+
+  /* The QR card tucks under the phone's lower bezel, clear of the screen. */
+  .passport {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .qr-card {
+    order: 2;
+    margin: -2rem 0 0 9rem;
+  }
+
+  .qr-card__code {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .records-strip__track > li {
+    flex-basis: 13rem;
+  }
+
+  .records-strip__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .records-strip__controls {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .journey-map.reveal::before {
+    transform: none;
+  }
+
+  .js .reveal .phone__steps li {
+    opacity: 1;
+  }
+
+  .records-strip__track {
+    scroll-behavior: auto;
+  }
+
+  .records-card:hover,
+  .records-card:focus-visible,
+  .report-card:hover,
+  .journey-map__link:hover .journey-map__image {
+    transform: none;
   }
 }

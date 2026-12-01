@@ -14,6 +14,7 @@
    09. Scroll reveal + map entrance
    10. Map / country interlink
    11. Footer copyright year
+   12. Provenance journey (provenance page only)
    ========================================================================== */
 
 (function () {
@@ -561,5 +562,334 @@
   var yearEl = document.querySelector('.js-year');
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+
+  /* ------------------------------------------------------------------
+     12. Provenance journey (provenance page only)
+     Every control below starts [hidden] in the markup and is only shown
+     here, once it can do something. Without JS the page reads as plain,
+     stacked content.
+     ------------------------------------------------------------------ */
+  var journey = document.querySelector('[data-journey]');
+
+  if (journey) {
+    var provReducesMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var toArray = function (list) { return Array.prototype.slice.call(list); };
+    var clamp01 = function (n) { return Math.max(0, Math.min(1, n)); };
+
+    // 12a. Tabs — the ARIA tabs pattern, for every [data-tabs] block: each
+    // stage's "The stage / Records", the grading switch, the phone screen.
+    toArray(document.querySelectorAll('[data-tabs]')).forEach(function (block) {
+      var tabList = block.querySelector('[role="tablist"]');
+      if (!tabList) { return; }
+      var tabs = toArray(tabList.querySelectorAll('[role="tab"]'));
+
+      var selectTab = function (tab, moveFocus) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+        if (moveFocus) { tab.focus(); }
+      };
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { selectTab(tab); });
+        tab.addEventListener('keydown', function (event) {
+          var moves = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+          if (!(event.key in moves)) { return; }
+          event.preventDefault();
+          selectTab(tabs[(moves[event.key] + tabs.length) % tabs.length], true);
+        });
+      });
+
+      tabList.hidden = false;
+      selectTab(tabs[0]);
+      block.classList.add('is-ready');
+    });
+
+    // 12b. Toggle groups — one pressed button at a time, styled as .pill.
+    var wireToggle = function (group, attr, onChange) {
+      if (!group) { return; }
+      var buttons = toArray(group.querySelectorAll('[' + attr + ']'));
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          buttons.forEach(function (b) {
+            var on = b === button;
+            b.classList.toggle('pill--active', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          onChange(button.getAttribute(attr), button);
+        });
+      });
+      group.hidden = false;
+    };
+
+    // 01 — country maps.
+    var mapImages = toArray(document.querySelectorAll('.origin-map__image'));
+    wireToggle(document.querySelector('.origin-map__switch'), 'data-map-choice', function (value) {
+      mapImages.forEach(function (img) {
+        img.hidden = img.getAttribute('data-map') !== value;
+      });
+    });
+
+    // 03 — planned shape inside the rough. The clip path shows the rough at
+    // full strength inside the plan; outside it, the dimmed copy reads as
+    // the material that will be removed.
+    var plan = document.querySelector('[data-plan]');
+    if (plan) {
+      var planClip = plan.querySelector('[data-plan-clip]');
+      var planShapes = toArray(plan.querySelectorAll('[data-plan-shape]'));
+      var planCaption = plan.querySelector('[data-plan-caption]');
+      var planPaths = {
+        none: 'M0 0H400V400H0Z',
+        round: 'M90 200a110 110 0 1 0 220 0a110 110 0 1 0 -220 0Z',
+        oval: 'M110 200a90 125 0 1 0 180 0a90 125 0 1 0 -180 0Z',
+        emerald: 'M150 85L250 85L270 105L270 295L250 315L150 315L130 295L130 105Z'
+      };
+      var planCaptions = {
+        none: 'The rough stone, before a plan is drawn.',
+        round: 'A round brilliant, planned within the rough.',
+        oval: 'An oval, planned within the rough.',
+        emerald: 'An emerald cut, planned within the rough.'
+      };
+
+      wireToggle(plan.querySelector('.plan-view__switch'), 'data-plan-choice', function (value) {
+        planClip.setAttribute('d', planPaths[value]);
+        // SVG elements have no .hidden property, so set the attribute.
+        planShapes.forEach(function (shape) {
+          if (shape.getAttribute('data-plan-shape') === value) {
+            shape.removeAttribute('hidden');
+          } else {
+            shape.setAttribute('hidden', '');
+          }
+        });
+        plan.setAttribute('data-plan-state', value === 'none' ? 'idle' : 'active');
+        planCaption.textContent = planCaptions[value];
+      });
+    }
+
+    // 04 — before / after. The pointer drags the frame (so a vertical swipe
+    // still scrolls on a phone); the range input serves the keyboard.
+    var compare = document.querySelector('[data-compare]');
+    if (compare) {
+      var compareFrame = compare.querySelector('.compare__frame');
+      var compareRange = compare.querySelector('.compare__range');
+      var compareHint = compare.querySelector('.compare__hint');
+      var dragging = false;
+
+      var setCompare = function (value) {
+        value = Math.max(0, Math.min(100, value));
+        compare.style.setProperty('--compare', value + '%');
+        compareRange.value = Math.round(value);
+      };
+
+      var fromPointer = function (event) {
+        var rect = compareFrame.getBoundingClientRect();
+        setCompare((event.clientX - rect.left) / rect.width * 100);
+      };
+
+      compareRange.hidden = false;
+      if (compareHint) { compareHint.hidden = false; }
+
+      compareRange.addEventListener('input', function () {
+        setCompare(Number(compareRange.value));
+      });
+
+      compareFrame.addEventListener('pointerdown', function (event) {
+        dragging = true;
+        compareFrame.setPointerCapture(event.pointerId);
+        fromPointer(event);
+      });
+
+      compareFrame.addEventListener('pointermove', function (event) {
+        if (dragging) { fromPointer(event); }
+      });
+
+      ['pointerup', 'pointercancel'].forEach(function (type) {
+        compareFrame.addEventListener(type, function () { dragging = false; });
+      });
+    }
+
+    // Records strip — arrow buttons step two cards at a time and grey out
+    // at either end.
+    var stripTrack = document.querySelector('.records-strip__track');
+    var stripPrev = document.querySelector('[data-strip-prev]');
+    var stripNext = document.querySelector('[data-strip-next]');
+
+    if (stripTrack && stripPrev && stripNext) {
+      var stripStep = function () {
+        var card = stripTrack.querySelector('li');
+        var gap = parseFloat(window.getComputedStyle(stripTrack).columnGap) || 16;
+        return card ? (card.getBoundingClientRect().width + gap) * 2 : 480;
+      };
+
+      var updateStripArrows = function () {
+        stripPrev.disabled = stripTrack.scrollLeft <= 2;
+        stripNext.disabled = stripTrack.scrollLeft + stripTrack.clientWidth >= stripTrack.scrollWidth - 2;
+      };
+
+      stripPrev.addEventListener('click', function () {
+        stripTrack.scrollBy({ left: -stripStep(), behavior: provReducesMotion ? 'auto' : 'smooth' });
+      });
+
+      stripNext.addEventListener('click', function () {
+        stripTrack.scrollBy({ left: stripStep(), behavior: provReducesMotion ? 'auto' : 'smooth' });
+      });
+
+      stripTrack.addEventListener('scroll', updateStripArrows, { passive: true });
+      window.addEventListener('resize', updateStripArrows);
+      stripPrev.parentElement.hidden = false;
+      updateStripArrows();
+    }
+
+    // Record preview — one <dialog>, filled from the card that opened it.
+    // Buttons elsewhere on the page (the record card, the report, the
+    // phone's Records tab) open the matching card by its data-record key.
+    var previewDialog = document.querySelector('.record-preview');
+    var recordCards = toArray(document.querySelectorAll('.records-card[data-record]'));
+
+    if (previewDialog && recordCards.length && typeof previewDialog.showModal === 'function') {
+      var previewMedia = previewDialog.querySelector('[data-preview-media]');
+      var previewTitle = previewDialog.querySelector('[data-preview-title]');
+      var previewStage = previewDialog.querySelector('[data-preview-stage]');
+      var previewIndex = 0;
+
+      var showRecord = function (index) {
+        previewIndex = (index + recordCards.length) % recordCards.length;
+        var card = recordCards[previewIndex];
+        previewMedia.textContent = '';
+        previewMedia.appendChild(card.querySelector('.records-card__thumb').cloneNode(true));
+        previewTitle.textContent = card.querySelector('.records-card__title').textContent;
+        previewStage.textContent = card.getAttribute('data-stage');
+      };
+
+      var openRecord = function (index) {
+        showRecord(index);
+        if (!previewDialog.open) { previewDialog.showModal(); }
+      };
+
+      recordCards.forEach(function (card, index) {
+        card.addEventListener('click', function () { openRecord(index); });
+      });
+
+      toArray(document.querySelectorAll('[data-open-record]')).forEach(function (button) {
+        button.addEventListener('click', function () {
+          var key = button.getAttribute('data-open-record');
+          for (var i = 0; i < recordCards.length; i++) {
+            if (recordCards[i].getAttribute('data-record') === key) {
+              openRecord(i);
+              return;
+            }
+          }
+        });
+      });
+
+      previewDialog.querySelector('[data-preview-prev]').addEventListener('click', function () {
+        showRecord(previewIndex - 1);
+      });
+
+      previewDialog.querySelector('[data-preview-next]').addEventListener('click', function () {
+        showRecord(previewIndex + 1);
+      });
+
+      previewDialog.querySelector('[data-preview-close]').addEventListener('click', function () {
+        previewDialog.close();
+      });
+
+      // A click that lands on the dialog itself, not its content, is the backdrop.
+      previewDialog.addEventListener('click', function (event) {
+        if (event.target === previewDialog) { previewDialog.close(); }
+      });
+
+      previewDialog.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowLeft') { showRecord(previewIndex - 1); }
+        if (event.key === 'ArrowRight') { showRecord(previewIndex + 1); }
+      });
+    }
+
+    // Evidence — the same five stages, for a stone with full records and
+    // one with records from cutting onwards.
+    var evidence = document.querySelector('[data-evidence]');
+    if (evidence) {
+      var evidenceItems = toArray(evidence.querySelectorAll('.evidence__item'));
+      var evidenceCount = evidence.querySelector('[data-evidence-count]');
+
+      wireToggle(evidence.querySelector('.evidence__switch'), 'data-evidence-choice', function (value) {
+        var documented = 0;
+        evidenceItems.forEach(function (item) {
+          var missing = value === 'partial' && item.getAttribute('data-partial') === 'missing';
+          var state = item.querySelector('.evidence__state');
+          item.classList.toggle('is-missing', missing);
+          state.textContent = state.getAttribute(missing ? 'data-missing' : 'data-full');
+          if (!missing) { documented += 1; }
+        });
+        evidenceCount.textContent = documented + ' of ' + evidenceItems.length;
+      });
+    }
+
+    // Sticky stage nav + spine. A position check on scroll (same reasoning
+    // as section 09): the active stage is the last one whose top has passed
+    // 45% of the viewport; each spine segment fills as its stage goes by.
+    var stages = toArray(journey.querySelectorAll('.stage'));
+    var stageLinks = toArray(journey.querySelectorAll('.journey-nav__link'));
+    var stageNav = journey.querySelector('.journey-nav');
+    var stageNavList = journey.querySelector('.journey-nav__list');
+    var activeStage = -2;
+    var journeyQueued = false;
+
+    var centreStageLink = function (link) {
+      var listRect = stageNavList.getBoundingClientRect();
+      var linkRect = link.getBoundingClientRect();
+      var target = stageNavList.scrollLeft + (linkRect.left - listRect.left) - (listRect.width - linkRect.width) / 2;
+      stageNavList.scrollTo({ left: target, behavior: provReducesMotion ? 'auto' : 'smooth' });
+    };
+
+    var updateJourney = function () {
+      journeyQueued = false;
+      var mark = window.innerHeight * 0.45;
+      var current = -1;
+
+      stages.forEach(function (stage, index) {
+        var rect = stage.getBoundingClientRect();
+        if (rect.top <= mark) { current = index; }
+        stage.style.setProperty('--fill', clamp01((mark - rect.top) / rect.height).toFixed(3));
+        stage.classList.toggle('is-past', rect.bottom <= mark);
+      });
+
+      var first = stages[0].getBoundingClientRect().top;
+      var last = stages[stages.length - 1].getBoundingClientRect().bottom;
+      stageNav.style.setProperty('--progress', clamp01((mark - first) / (last - first)).toFixed(3));
+
+      if (current !== activeStage) {
+        activeStage = current;
+        stages.forEach(function (stage, index) {
+          stage.classList.toggle('is-active', index === current);
+        });
+        stageLinks.forEach(function (link, index) {
+          if (index === current) {
+            link.setAttribute('aria-current', 'step');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+        if (current > -1 && stageNavList.scrollWidth > stageNavList.clientWidth) {
+          centreStageLink(stageLinks[current]);
+        }
+      }
+    };
+
+    var onJourneyScroll = function () {
+      if (journeyQueued) { return; }
+      journeyQueued = true;
+      window.requestAnimationFrame(updateJourney);
+    };
+
+    if (stages.length) {
+      window.addEventListener('scroll', onJourneyScroll, { passive: true });
+      window.addEventListener('resize', onJourneyScroll);
+      updateJourney();
+    }
   }
 })();
