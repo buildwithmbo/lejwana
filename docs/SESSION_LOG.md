@@ -10,8 +10,8 @@ Newest entry first. Written by /wrap at the end of every session.
 **Verified:** static page and rendered template (PHP stub harness; no local WP) at 1440/1024/390, JS off, reduced motion, keyboard: 45 behaviour checks pass, zero console errors, `review.py`, `keyboard.py` clean. Home, Sourcing, Network, Trading, About, Advisory, Contact match `wp` pixel for pixel (About@390 differs on `wp` vs itself too: existing noise). `contrast.py` flags only the transparent-fill numerals (aria-hidden artefact). W3C Nu validator (vnu, portable JRE in scratchpad since brew cannot install Java on this Mac): static page and rendered template, zero errors. It found `hidden` on SVG `<g>` (3 errors); fixed by using the `display` attribute, so the `svg [hidden]` CSS rule is gone. Two advisories remain: `aria-hidden` on the hidden drag hint, and the dialog's empty heading (JS fills it).
 **Problems:** no Provenance section existed in CONTENT.md, so one was added; five origin pills now wrap to two rows (default pill size).
 **Placeholders (illustrative):** 1.02 ct, F, VS1, Excellent, GIA 0000000000, LJ-R-0000, LJ-0000, decorative QR. Open [CONFIRM]s unchanged: Gaborone address, Explainers button, newsletter note on static hub, explainer fact-checks.
-**State:** changes are on local `wp-provenance`, NOT yet committed or pushed; not merged to `wp`. `dist/lejwana-theme.zip` built (gitignored).
-**Next:** commit and push `wp-provenance` (user to review; merge into `wp` only when they say), then deploy the theme to staging2.
+**State:** committed (`7a3a3b1`) and pushed to `origin/wp-provenance`; not merged to `wp`. `dist/lejwana-theme.zip` built (gitignored).
+**Next:** user reviews `wp-provenance` (merge into `wp` only when they say), then deploy the theme to staging2.
 
 ## 2026-11-18 (8) — Production form and booking tests confirmed by the user
 
